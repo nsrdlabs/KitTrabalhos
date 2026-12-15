@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kit de Serviço</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kit de Serviço">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f4f5f7;--card:#fff;--text:#111827;--muted:#6b7280;--border:#e5e7eb;
+  --primary:#2563eb;--ok:#16a34a;--ok-bg:#dcfce7;--warn:#d97706;--warn-bg:#fef3c7;
+  --danger:#dc2626;--r:14px;
+}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--text);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 0 96px;position:relative}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0}p{margin:0}
+.muted{color:var(--muted)}.small{font-size:12.5px}.center{text-align:center}
+.grow{flex:1;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px 10px}
+.icon-btn{background:none;border:0;font-size:18px;padding:8px;border-radius:10px;cursor:pointer;position:relative;color:var(--text)}
+.icon-btn:active{background:#e9ebef}
+.icon-btn .badge{position:absolute;top:2px;right:2px;background:var(--danger);color:#fff;font-size:10px;
+  min-width:16px;height:16px;border-radius:9px;display:grid;place-items:center;padding:0 4px;font-weight:700}
+.searchbar{padding:0 16px 10px}
+.searchbar input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);
+  background:#fff;font-size:15px;outline:none;font-family:inherit}
+.searchbar input:focus{border-color:var(--primary)}
+.chips{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--border);background:#fff;color:var(--muted);
+  padding:7px 14px;border-radius:999px;font-size:13.5px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.list{padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05);
+  cursor:pointer;border:1px solid transparent}
+.card:active{border-color:var(--primary)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card-head strong{font-size:15.5px;display:block}
+.card-foot{display:flex;justify-content:space-between;margin-top:8px;align-items:center;gap:8px}
+.progress{height:6px;background:#eef0f3;border-radius:4px;margin-top:10px;overflow:hidden}
+.progress div{height:100%;background:var(--primary);border-radius:4px;transition:width .25s}
+.progress.ok div{background:var(--ok)}
+.pill{font-size:11.5px;padding:4px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
+.pill.proximo{background:#e0e7ff;color:#3730a3}
+.pill.andamento{background:var(--warn-bg);color:#92400e}
+.pill.concluido{background:var(--ok-bg);color:#166534}
+.pill.orcamento{background:#ede9fe;color:#5b21b6}
+.pill.recusado{background:#fee2e2;color:#991b1b}
+.warn{color:var(--warn)}.okc{color:var(--ok)}
+.empty{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty .big{font-size:40px;margin-bottom:8px}
+.fab{position:fixed;bottom:88px;right:calc(50% - 260px + 16px);width:56px;height:56px;border-radius:50%;
+  background:var(--primary);color:#fff;border:0;font-size:28px;box-shadow:0 6px 18px rgba(37,99,235,.4);
+  cursor:pointer;display:grid;place-items:center;line-height:1;z-index:20}
+@media(max-width:560px){.fab{right:16px}}
+.fab:active{transform:scale(.94)}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;padding:6px 0 max(6px,env(safe-area-inset-bottom));
+  max-width:520px;margin:0 auto;z-index:30}
+.bottomnav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:10px;color:var(--muted);cursor:pointer;flex:1;padding:4px 0;font-family:inherit;min-width:0}
+.bottomnav button.active{color:var(--primary);font-weight:600}
+.nav-icon{font-size:18px;position:relative;line-height:1}
+.dot{position:absolute;top:-1px;right:-5px;min-width:14px;height:14px;background:var(--danger);color:#fff;
+  border-radius:7px;display:block;font-size:9px;font-weight:700;font-style:normal;line-height:14px;
+  text-align:center;padding:0 3px;box-sizing:border-box}
+.screen-head{display:flex;align-items:center;gap:6px;padding:14px 10px 10px}
+.screen-head h1{font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back{background:none;border:0;font-size:22px;padding:4px 8px;cursor:pointer;border-radius:8px;color:var(--text);font-family:inherit}
+.back:active{background:#e9ebef}
+.meta-line{padding:0 16px 10px;color:var(--muted);font-size:13px}
+.actions-row{display:flex;gap:8px;padding:0 16px 14px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-size:14.5px;font-weight:600;cursor:pointer;
+  background:#e9ebef;color:var(--text);flex:1;display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;font-family:inherit}
+.btn:active{opacity:.8}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.success{background:var(--ok);color:#fff}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.danger{background:#fee2e2;color:var(--danger)}
+.btn.mini{padding:7px 12px;font-size:13px;flex:0 0 auto;border-radius:9px;background:#eef1f5}
+.btn.mini.ok{background:var(--ok-bg);color:#166534}
+.btn.block{width:100%}
+.section-title{padding:16px 16px 6px;font-size:12px;font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--muted)}
+.item-row{display:flex;align-items:center;gap:6px;background:#fff;padding:10px 10px 10px 12px;border-radius:12px}
+.item-row .name{font-size:14.5px;font-weight:500}
+.item-row .sub{font-size:12px;color:var(--muted)}
+.item-row.done .name{text-decoration:line-through;color:var(--muted)}
+.item-row.miss{background:#fffbeb}
+.toggle-group{display:flex;gap:4px;flex:0 0 auto}
+.tg{width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:#fff;font-size:14px;
+  cursor:pointer;color:#c3c7cd;display:grid;place-items:center;padding:0;font-family:inherit;font-weight:700}
+.tg.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.tg.on.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+.tg-check{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:#fff;font-size:16px;
+  cursor:pointer;color:#c3c7cd;display:grid;place-items:center;padding:0;font-family:inherit;font-weight:700;
+  flex:0 0 auto;transition:all .15s}
+.tg-check.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.tg-del{width:30px;height:32px;border-radius:9px;border:1px solid var(--border);background:#fff;
+  font-size:13px;color:#c3c7cd;cursor:pointer;display:grid;place-items:center;padding:0;
+  font-family:inherit;font-weight:700;flex:0 0 auto}
+.tg-del:active{background:#fee2e2;color:var(--danger);border-color:#fecaca}
+.qty{display:flex;align-items:center;background:#f1f3f6;border-radius:9px;flex:0 0 auto}
+.qty button{width:24px;height:30px;border:0;background:none;font-size:15px;color:var(--primary);
+  cursor:pointer;border-radius:9px;font-family:inherit}
+.qty button:active{background:#e2e6ec}
+.qty span{min-width:18px;text-align:center;font-size:13px;font-weight:600}
+.stack{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.row-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 4px;
+  border-bottom:1px solid var(--border)}
+.row-item:last-child{border-bottom:0}
+.overlay{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:flex-end;
+  justify-content:center;z-index:100;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  max-height:88vh;display:flex;flex-direction:column;animation:up .2s}
+@keyframes up{from{transform:translateY(30px);opacity:.6}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sheet-foot{display:flex;gap:8px;margin-top:16px}
+.sheet-list{overflow-y:auto;max-height:46vh;margin:6px -4px;padding:0 4px}
+.sheet input,.sheet select,.sheet textarea{width:100%;padding:11px 13px;border-radius:11px;
+  border:1px solid var(--border);font-size:15px;font-family:inherit;background:#fff;outline:none;margin-top:4px;color:var(--text)}
+.sheet input:focus,.sheet select:focus,.sheet textarea:focus{border-color:var(--primary)}
+.sheet label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.sheet input.cb{width:20px;height:20px;padding:0;margin:0;accent-color:var(--ok);flex:0 0 auto}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:#111827;color:#fff;
+  padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;
+  z-index:200;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hint{font-size:12.5px;color:var(--muted);padding:0 16px 12px;text-align:center}
+.hint b{color:var(--text)}
+.kits-select{max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:11px;
+  padding:2px 10px;margin-bottom:12px}
+.kits-select label.kit-opt{display:flex;align-items:center;gap:10px;margin:0;padding:10px 0;cursor:pointer;
+  font-size:14px;font-weight:500;color:var(--text);border-bottom:1px solid var(--border)}
+.kits-select label.kit-opt:last-child{border-bottom:0}
+.kits-select label.kit-opt input[type=checkbox]{width:20px;height:20px;margin:0;
+  accent-color:var(--primary);flex:0 0 auto;padding:0}
+.kits-select label.kit-opt .kit-name{font-weight:600;display:block}
+.kits-select label.kit-opt .kit-sub{font-size:12px;color:var(--muted);font-weight:400}
+.fin-hero{background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;border-radius:16px;
+  padding:18px;margin:0 16px 14px;box-shadow:0 4px 14px rgba(37,99,235,.25)}
+.fin-hero .lbl{font-size:12.5px;opacity:.85}
+.fin-hero .big{font-size:28px;font-weight:800;margin:4px 0 16px;letter-spacing:-.5px}
+.fin-hero .cols{display:flex;gap:12px}
+.fin-hero .cols > div{flex:1;background:rgba(255,255,255,.15);border-radius:11px;padding:10px 12px}
+.fin-hero .cols .v{font-size:16px;font-weight:700;margin-top:2px}
+.fin-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;
+  padding-top:10px;border-top:1px solid var(--border)}
+.check-row{display:flex;align-items:center;gap:8px;background:#fff;padding:8px 10px;border-radius:12px}
+.check-row .txt{font-size:14.5px;font-weight:500;padding:6px 4px;cursor:pointer;flex:1;min-width:0;
+  overflow-wrap:break-word;word-break:break-word}
+.check-row.on .txt{text-decoration:line-through;color:var(--muted)}
+.eye-btn{background:rgba(255,255,255,.18);border:0;border-radius:50%;width:34px;height:34px;
+  color:#fff;font-size:16px;cursor:pointer;padding:0;line-height:1;font-family:inherit;
+  display:grid;place-items:center;flex:0 0 auto;transition:background .15s}
+.eye-btn:active{background:rgba(255,255,255,.3)}
+.masked{letter-spacing:1px;opacity:.85}
+
+/* ===== LOGIN (Firebase) ===== */
+#authScreen{position:fixed;inset:0;background:linear-gradient(160deg,#1e40af,#2563eb 55%,#3b82f6);
+  display:flex;align-items:center;justify-content:center;padding:20px;z-index:200}
+.auth-card{background:#fff;border-radius:20px;padding:28px 22px;width:100%;max-width:380px;
+  box-shadow:0 18px 50px rgba(0,0,0,.28);text-align:center}
+.auth-icon{width:72px;height:72px;margin:0 auto 12px}
+.auth-card h1{font-size:24px;margin-bottom:4px}
+.auth-card .sub{color:var(--muted);font-size:13.5px;margin-bottom:20px}
+.auth-card input{width:100%;padding:14px;border:1px solid var(--border);border-radius:12px;
+  font-size:15px;font-family:inherit;margin-bottom:10px;outline:none;background:#f9fafb}
+.auth-card input:focus{border-color:var(--primary);background:#fff}
+.auth-btn{width:100%;padding:15px;border:0;border-radius:12px;background:var(--primary);color:#fff;
+  font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:4px}
+.auth-btn:active{transform:scale(.98)}
+.auth-btn:disabled{opacity:.6}
+.auth-link{background:none;border:0;color:var(--primary);font-weight:600;font-size:14px;
+  font-family:inherit;cursor:pointer;padding:10px 6px}
+.auth-msg{min-height:20px;font-size:13.5px;margin-top:8px;color:var(--danger)}
+.auth-msg.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<div id="authScreen">
+  <div class="auth-card">
+    <img class="auth-icon" src="icons/icon.svg" alt="">
+    <h1>Kit de Serviço</h1>
+    <p class="sub">Entre para acessar seus serviços, orçamentos e kits em qualquer aparelho.</p>
+    <input id="authEmail" type="email" placeholder="E-mail" autocomplete="email">
+    <input id="authPassword" type="password" placeholder="Senha" autocomplete="current-password">
+    <button id="loginBtn" class="auth-btn">Entrar</button>
+    <div>
+      <button id="registerBtn" class="auth-link">Criar conta</button>
+      <button id="forgotBtn" class="auth-link">Esqueceu sua senha?</button>
+    </div>
+    <p id="authMsg" class="auth-msg">Carregando…</p>
+  </div>
+</div>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<input type="file" id="fileImport" accept=".json" style="display:none">
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+         onAuthStateChanged, signOut, sendPasswordResetEmail }
+  from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp,
+         enableIndexedDbPersistence }
+  from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+/* Configuração pública do app Web no Firebase (projeto exclusivo do Kit de Serviço).
+   A segurança dos dados vem do login + regras do Firestore, não desta chave. */
+const firebaseConfig = {
+  apiKey: "AIzaSyAX7CMKkTc1LfgTfvyESq4Gv0HslT9UiGo",
+  authDomain: "kit-de-servico.firebaseapp.com",
+  projectId: "kit-de-servico",
+  storageBucket: "kit-de-servico.firebasestorage.app",
+  messagingSenderId: "1083977366837",
+  appId: "1:1083977366837:web:5d7489f090668abf2ea07c"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const firestore = getFirestore(firebaseApp);
+enableIndexedDbPersistence(firestore).catch(() => {});
+
+/* ================= UTILS ================= */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,9);
+const hoje = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const fmtData = d => { if(!d) return '—'; const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; };
+const fmtMes = (yyyymm) => {
+  if(!yyyymm) return '';
+  const [y,m] = yyyymm.split('-');
+  const nomes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return nomes[+m-1] + '/' + y.slice(2);
+};
+const fmtMoney = v => {
+  const n = Number(v) || 0;
+  const [int, dec] = n.toFixed(2).split('.');
+  return 'R$ ' + int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + dec;
+};
+const parseMoney = s => {
+  if(s === '' || s === null || s === undefined) return 0;
+  const str = String(s).trim().replace(/[^\d,.-]/g, '').replace(',', '.');
+  return parseFloat(str) || 0;
+};
+const LS = 'kitservico.v1';
+const LS_OCULTAR = 'kitservico.ocultar';
+
+/* Estado global do "olho" — persistido separadamente */
+let ocultarValores = localStorage.getItem(LS_OCULTAR) === '1';
+/* Helper: mostra o valor formatado ou esconde com bullets */
+const msk = v => ocultarValores ? '<span class="masked">R$ ••••••</span>' : fmtMoney(v);
+
+/* ================= DADOS ================= */
+function seed(){
+  const itens = [
+    {id:'i1', nome:'Chave de fenda',      cat:'Ferramentas', un:'un',  custo:25,  local:'Caixa A'},
+    {id:'i2', nome:'Furadeira',           cat:'Ferramentas', un:'un',  custo:320, local:'Caixa A'},
+    {id:'i3', nome:'Alicate universal',   cat:'Ferramentas', un:'un',  custo:45,  local:'Caixa A'},
+    {id:'i4', nome:'Tubo de cobre 1/4"',  cat:'Materiais',   un:'m',   custo:18,  local:'Prateleira 1'},
+    {id:'i5', nome:'Suporte L',           cat:'Materiais',   un:'un',  custo:9,   local:'Prateleira 1'},
+    {id:'i6', nome:'Fita veda-rosca',     cat:'Materiais',   un:'un',  custo:4,   local:'Prateleira 2'},
+    {id:'i7', nome:'Cabo flexível 2,5mm', cat:'Materiais',   un:'m',   custo:6,   local:'Prateleira 2'},
+    {id:'i8', nome:'Parafuso 1/4"',       cat:'Materiais',   un:'un',  custo:0.5, local:'Pote 3'},
+    {id:'i9', nome:'Luva de proteção',    cat:'EPI',         un:'par', custo:12,  local:'Caixa EPI'},
+    {id:'i10',nome:'Óculos de proteção',  cat:'EPI',         un:'un',  custo:15,  local:'Caixa EPI'},
+    {id:'i11',nome:'Fita isolante',       cat:'Consumíveis', un:'un',  custo:7,   local:'Gaveta 1'},
+    {id:'i12',nome:'Abraçadeira',         cat:'Consumíveis', un:'un',  custo:1,   local:'Gaveta 1'},
+  ];
+  const templates = [
+    {id:'t1', nome:'Instalação Split 12k', obs:'Instalação residencial padrão', itens:[
+      {itemId:'i1',qtd:1},{itemId:'i2',qtd:1},{itemId:'i4',qtd:3},{itemId:'i5',qtd:2},
+      {itemId:'i6',qtd:1},{itemId:'i7',qtd:4},{itemId:'i8',qtd:8},{itemId:'i9',qtd:1},
+      {itemId:'i11',qtd:1},{itemId:'i12',qtd:6}]},
+    {id:'t2', nome:'Manutenção elétrica', obs:'', itens:[
+      {itemId:'i1',qtd:1},{itemId:'i3',qtd:1},{itemId:'i7',qtd:2},{itemId:'i9',qtd:1},
+      {itemId:'i10',qtd:1},{itemId:'i11',qtd:2}]},
+    {id:'t3', nome:'Kit EPI básico', obs:'Segurança do trabalho', itens:[
+      {itemId:'i9',qtd:1},{itemId:'i10',qtd:1}]},
+  ];
+  const servicos = [
+    {id:'s1', tipo:'servico', nome:'Instalação Split 12k', cliente:'João — Centro', data: hoje(),
+     status:'andamento', obs:'2º andar, sem elevador',
+     checklist:[
+       {id:'ck1', texto:'Desligar disjuntor', feito:true},
+       {id:'ck2', texto:'Retirar aparelho antigo', feito:true},
+       {id:'ck3', texto:'Fixar suporte na parede', feito:false},
+       {id:'ck4', texto:'Passar tubulação', feito:false},
+       {id:'ck5', texto:'Instalar evaporadora e condensadora', feito:false},
+       {id:'ck6', texto:'Testar vazamento e funcionamento', feito:false},
+     ],
+     valores:[
+       {id:'v1', descricao:'Mão de obra', valor:250, recebido:true, data: hoje()},
+       {id:'v2', descricao:'Material extra (tubo)', valor:54, recebido:false, data: null}
+     ],
+     itens:[
+      {itemId:'i1',qtd:1,status:'separado'},{itemId:'i2',qtd:1,status:'separado'},
+      {itemId:'i4',qtd:3,status:'faltando'},{itemId:'i5',qtd:2,status:'separado'},
+      {itemId:'i6',qtd:1,status:'pendente'},{itemId:'i7',qtd:4,status:'pendente'},
+      {itemId:'i8',qtd:8,status:'separado'},{itemId:'i9',qtd:1,status:'separado'},
+      {itemId:'i11',qtd:1,status:'pendente'},{itemId:'i12',qtd:6,status:'pendente'}]},
+    {id:'s2', tipo:'servico', nome:'Manutenção elétrica', cliente:'Maria — Vila Nova', data:'2026-11-12',
+     status:'proximo', obs:'',
+     checklist:[
+       {id:'ck7', texto:'Verificar quadro de energia', feito:false},
+       {id:'ck8', texto:'Testar todas as tomadas', feito:false},
+       {id:'ck9', texto:'Checar aterramento', feito:false},
+     ],
+     valores:[
+       {id:'v3', descricao:'Mão de obra', valor:180, recebido:false, data: null}
+     ],
+     itens:[
+      {itemId:'i1',qtd:1,status:'pendente'},{itemId:'i3',qtd:1,status:'pendente'},
+      {itemId:'i7',qtd:2,status:'pendente'},{itemId:'i9',qtd:1,status:'pendente'},
+      {itemId:'i10',qtd:1,status:'pendente'},{itemId:'i11',qtd:2,status:'pendente'}]},
+    {id:'s3', tipo:'servico', nome:'Revisão geral escritório', cliente:'Escritório Beta', data:'2026-11-01',
+     status:'concluido', obs:'',
+     checklist:[],
+     valores:[
+       {id:'v4', descricao:'Mão de obra', valor:400, recebido:true, data:'2026-11-02'},
+       {id:'v5', descricao:'Deslocamento', valor:60, recebido:true, data:'2026-11-02'}
+     ],
+     itens:[
+      {itemId:'i1',qtd:1,status:'devolvido'},{itemId:'i3',qtd:1,status:'devolvido'},
+      {itemId:'i11',qtd:2,status:'usado'}]},
+    {id:'s4', tipo:'servico', nome:'Instalação Split 18k', cliente:'Carlos — Jardim Sul', data:'2026-10-15',
+     status:'concluido', obs:'',
+     checklist:[],
+     valores:[
+       {id:'v6', descricao:'Mão de obra', valor:320, recebido:true, data:'2026-10-20'},
+       {id:'v7', descricao:'Material', valor:120, recebido:true, data:'2026-10-20'}
+     ],
+     itens:[
+      {itemId:'i1',qtd:1,status:'devolvido'},{itemId:'i2',qtd:1,status:'devolvido'},
+      {itemId:'i12',qtd:4,status:'usado'}]},
+    {id:'s5', tipo:'servico', nome:'Revisão preventiva', cliente:'Mercado Alfa', data:'2026-09-22',
+     status:'concluido', obs:'',
+     checklist:[],
+     valores:[
+       {id:'v8', descricao:'Mão de obra', valor:200, recebido:false, data:null},
+       {id:'v9', descricao:'Deslocamento', valor:40, recebido:true, data:'2026-09-22'}
+     ],
+     itens:[
+      {itemId:'i1',qtd:1,status:'devolvido'},{itemId:'i3',qtd:1,status:'devolvido'}]},
+    {id:'s6', tipo:'orcamento', orcamentoStatus:'pendente', nome:'Instalação Split 24k', cliente:'Roberto — Vila Mariana', data: hoje(),
+     status:'proximo', obs:'Cliente pediu urgência',
+     checklist:[
+       {id:'ck10', texto:'Visita técnica para medidas', feito:true},
+       {id:'ck11', texto:'Orçar material extra', feito:false},
+     ],
+     valores:[
+       {id:'v10', descricao:'Mão de obra', valor:450, recebido:false, data:null}
+     ],
+     itens:[
+      {itemId:'i1',qtd:1,status:'pendente'},{itemId:'i2',qtd:1,status:'pendente'},
+      {itemId:'i4',qtd:5,status:'pendente'},{itemId:'i5',qtd:3,status:'pendente'},
+      {itemId:'i7',qtd:6,status:'pendente'},{itemId:'i9',qtd:1,status:'pendente'},
+      {itemId:'i11',qtd:1,status:'pendente'},{itemId:'i12',qtd:8,status:'pendente'}]},
+    {id:'s7', tipo:'orcamento', orcamentoStatus:'recusado', nome:'Instalação elétrica completa', cliente:'Ana — Bairro Novo', data:'2026-11-05',
+     status:'proximo', obs:'Achou o valor alto',
+     checklist:[],
+     valores:[
+       {id:'v11', descricao:'Mão de obra', valor:800, recebido:false, data:null}
+     ],
+     itens:[
+      {itemId:'i1',qtd:1,status:'pendente'},{itemId:'i3',qtd:1,status:'pendente'},
+      {itemId:'i7',qtd:10,status:'pendente'},{itemId:'i9',qtd:1,status:'pendente'},
+      {itemId:'i10',qtd:1,status:'pendente'},{itemId:'i11',qtd:3,status:'pendente'}]},
+  ];
+  return { itens, templates, servicos, categorias:['Ferramentas','Materiais','EPI','Consumíveis'] };
+}
+
+function normalizarDb(dados){
+  const d = (dados && Array.isArray(dados.itens) && Array.isArray(dados.servicos)) ? dados : seed();
+  if(!Array.isArray(d.templates)) d.templates = [];
+  if(!d.categorias) d.categorias = [...new Set(d.itens.map(i=>i.cat))];
+  d.servicos.forEach(s => {
+    if(!Array.isArray(s.valores)) s.valores = [];
+    if(!Array.isArray(s.checklist)) s.checklist = [];
+    if(!s.tipo) s.tipo = 'servico';
+    if(s.tipo === 'orcamento' && !s.orcamentoStatus) s.orcamentoStatus = 'pendente';
+    if(typeof s.obs !== 'string') s.obs = '';
+  });
+  return d;
+}
+
+let db = seed();
+let usuarioAtual = null;
+let cancelarAssinatura = null;
+let timerSalvar = null;
+let ultimoJsonSincronizado = '';
+
+const chaveLocal = () => LS + '.' + (usuarioAtual ? usuarioAtual.uid : 'sem-login');
+
+function salvarNaNuvem(){
+  if(!usuarioAtual) return;
+  const json = JSON.stringify(db);
+  if(json === ultimoJsonSincronizado) return;
+  ultimoJsonSincronizado = json;
+  setDoc(doc(firestore, 'usuarios', usuarioAtual.uid),
+         { dados: db, email: usuarioAtual.email || '', atualizadoEm: serverTimestamp() },
+         { merge: true })
+    .catch(() => toast('Sem conexão: salvo no aparelho, sincroniza ao voltar a internet'));
+}
+
+const save = () => {
+  try { localStorage.setItem(chaveLocal(), JSON.stringify(db)); } catch(e){}
+  clearTimeout(timerSalvar);
+  timerSalvar = setTimeout(salvarNaNuvem, 600);
+};
+const commit = () => { save(); render(); };
+
+/* ================= ESTADO ================= */
+const nav = { aba:'servicos', tela:'lista', servicoId:null, templateId:null,
+              filtro:'todos', filtroFin:'pendente', mesFin:null, busca:'', buscaItens:'', voltarAba:null };
+let modal = null;
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+const labelStatus = s => ({proximo:'Próximo', andamento:'Em andamento', concluido:'Concluído'}[s] || s);
+
+/* ================= HELPERS ================= */
+function faltantesCount(){
+  let n = 0;
+  db.servicos.forEach(s => {
+    if(s.tipo === 'orcamento') return;
+    if(s.status === 'concluido') return;
+    s.itens.forEach(i => { if(i.status === 'faltando') n++; });
+  });
+  return n;
+}
+function totaisValores(s){
+  const vals = s.valores || [];
+  const total = vals.reduce((a,v) => a + (+v.valor || 0), 0);
+  const recebido = vals.filter(v => v.recebido).reduce((a,v) => a + (+v.valor || 0), 0);
+  return { total, recebido, pendente: total - recebido };
+}
+function totaisChecklist(s){
+  const arr = s.checklist || [];
+  const done = arr.filter(c => c.feito).length;
+  return { done, total: arr.length, pct: arr.length ? Math.round(done/arr.length*100) : 0 };
+}
+function financeiroTotais(mes){
+  let recebido = 0, aReceber = 0;
+  db.servicos.forEach(s => {
+    if(s.tipo === 'orcamento') return;
+    if(mes && mes !== 'all' && s.data && !s.data.startsWith(mes)) return;
+    (s.valores || []).forEach(v => {
+      const val = +v.valor || 0;
+      if(v.recebido) recebido += val;
+      else if(s.status === 'concluido') aReceber += val;
+    });
+  });
+  return { total: recebido + aReceber, recebido, pendente: aReceber };
+}
+function servicosPendentesCount(){
+  return db.servicos.filter(s =>
+    s.tipo === 'servico' &&
+    s.status === 'concluido' &&
+    totaisValores(s).pendente > 0.001
+  ).length;
+}
+function mesesComValores(){
+  const meses = new Set();
+  db.servicos.forEach(s => {
+    if(s.tipo === 'orcamento') return;
+    if((s.valores || []).length > 0 && s.data){
+      meses.add(s.data.slice(0,7));
+    }
+  });
+  return [...meses].sort().reverse();
+}
+
+/* ================= VIEWS: SERVIÇOS ================= */
+function viewServicosLista(){
+  const busca = nav.busca.toLowerCase().trim();
+  let list = db.servicos.slice();
+
+  if(nav.filtro === 'orcamento'){
+    list = list.filter(s => s.tipo === 'orcamento' && s.orcamentoStatus === 'pendente');
+  } else if(nav.filtro === 'recusado'){
+    list = list.filter(s => s.tipo === 'orcamento' && s.orcamentoStatus === 'recusado');
+  } else if(nav.filtro !== 'todos'){
+    list = list.filter(s => s.tipo === 'servico' && s.status === nav.filtro);
+  }
+
+  if(busca) list = list.filter(s => (s.nome+' '+s.cliente).toLowerCase().includes(busca));
+  list.sort((a,b) => (b.data||'').localeCompare(a.data||''));
+
+  const filtros = [
+    ['todos','Todos'],
+    ['proximo','Próximos'],
+    ['andamento','Em andamento'],
+    ['concluido','Concluídos'],
+    ['orcamento','Orçamentos'],
+    ['recusado','Recusados']
+  ];
+
+  return `
+  <div class="topbar">
+    <div><h1>Serviços</h1><p class="small muted">${db.servicos.length} cadastrado(s)</p></div>
+    <div style="display:flex;gap:2px;align-items:center">
+      <button class="icon-btn" data-action="toggle-valores" title="${ocultarValores?'Mostrar valores':'Ocultar valores'}">${ocultarValores ? '🙈' : '👁️'}</button>
+      <button class="icon-btn" data-action="ir-aba" data-aba="compras">🛒${
+        faltantesCount() ? `<span class="badge">${faltantesCount()}</span>` : ''}</button>
+    </div>
+  </div>
+  <div class="searchbar"><input data-input="busca-servico" placeholder="Buscar serviço ou cliente..."
+    value="${esc(nav.busca)}"></div>
+  <div class="chips">${filtros.map(([id,lb]) =>
+    `<button class="chip ${nav.filtro===id?'on':''}" data-action="filtro" data-f="${id}">${lb}</button>`).join('')}</div>
+  <div class="list">
+    ${list.length ? list.map(cardServico).join('') :
+      `<div class="empty"><div class="big">${nav.filtro==='orcamento'?'📝':nav.filtro==='recusado'?'❌':'📋'}</div><p>${
+        nav.filtro==='orcamento' ? 'Nenhum orçamento pendente' :
+        nav.filtro==='recusado' ? 'Nenhum orçamento recusado' :
+        'Nenhum item aqui'
+      }</p>
+       <p class="small">${nav.filtro==='todos'?'Toque em + para criar o primeiro':''}</p></div>`}
+  </div>
+  <button class="fab" data-action="novo-servico">+</button>`;
+}
+
+function cardServico(s){
+  const isOrcamento = s.tipo === 'orcamento';
+
+  if(isOrcamento){
+    const isRecusado = s.orcamentoStatus === 'recusado';
+    const tv = totaisValores(s);
+    const ck = totaisChecklist(s);
+    return `
+    <div class="card" data-action="abrir-servico" data-id="${s.id}">
+      <div class="card-head">
+        <div style="min-width:0">
+          <strong>${esc(s.nome)}</strong>
+          <p class="small muted">${esc(s.cliente)} · ${fmtData(s.data)}</p>
+        </div>
+        <span class="pill ${isRecusado ? 'recusado' : 'orcamento'}">${isRecusado ? 'Recusado' : 'Orçamento'}</span>
+      </div>
+      ${tv.total > 0 ? `
+        <div class="small" style="margin-top:8px;font-weight:600;color:var(--muted)">
+          💰 Valor do orçamento: ${msk(tv.total)}
+        </div>` : ''}
+      ${ck.total > 0 ? `
+        <div class="small muted" style="margin-top:4px">
+          ✅ ${ck.done}/${ck.total} passos
+        </div>` : ''}
+    </div>`;
+  }
+
+  const total = s.itens.length;
+  const sep = s.itens.filter(i => ['separado','usado','devolvido'].includes(i.status)).length;
+  const falt = s.itens.filter(i => i.status === 'faltando').length;
+  const pct = total ? Math.round(sep/total*100) : 0;
+  const tv = totaisValores(s);
+  const ck = totaisChecklist(s);
+  const quitado = tv.total > 0 && tv.recebido >= tv.total - 0.001;
+  return `
+  <div class="card" data-action="abrir-servico" data-id="${s.id}">
+    <div class="card-head">
+      <div style="min-width:0">
+        <strong>${esc(s.nome)}</strong>
+        <p class="small muted">${esc(s.cliente)} · ${fmtData(s.data)}</p>
+      </div>
+      <span class="pill ${s.status}">${labelStatus(s.status)}</span>
+    </div>
+    <div class="progress"><div style="width:${pct}%"></div></div>
+    <div class="card-foot">
+      <span class="small muted">${sep}/${total} separados</span>
+      ${falt ? `<span class="small warn">⚠️ ${falt} faltando</span>` : ''}
+    </div>
+    ${ck.total > 0 ? `
+      <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+        <div class="progress ${ck.pct===100?'ok':''}" style="flex:1;margin:0;height:4px">
+          <div style="width:${ck.pct}%"></div>
+        </div>
+        <span class="small muted">${ck.done}/${ck.total}</span>
+      </div>` : ''}
+    ${tv.total > 0 ? `
+      <div class="small" style="margin-top:6px;font-weight:600;color:${quitado ? 'var(--ok)' : 'var(--warn)'}">
+        💰 ${msk(tv.total)}
+      </div>` : ''}
+  </div>`;
+}
+
+function viewServicoDetalhe(){
+  const s = db.servicos.find(x => x.id === nav.servicoId);
+  if(!s){ nav.tela = 'lista'; return ''; }
+
+  const isOrcamento = s.tipo === 'orcamento';
+  const isRecusado = isOrcamento && s.orcamentoStatus === 'recusado';
+  const isPendente = isOrcamento && s.orcamentoStatus === 'pendente';
+
+  const total = s.itens.length;
+  const sep = s.itens.filter(i => ['separado','usado','devolvido'].includes(i.status)).length;
+  const falt = s.itens.filter(i => i.status === 'faltando').length;
+  const pct = total ? Math.round(sep/total*100) : 0;
+  const tv = totaisValores(s);
+  const ck = totaisChecklist(s);
+
+  const grupos = [], mapa = {};
+  s.itens.forEach((si, idx) => {
+    const item = db.itens.find(i => i.id === si.itemId); if(!item) return;
+    if(!mapa[item.cat]){ mapa[item.cat] = []; grupos.push({cat:item.cat, arr:mapa[item.cat]}); }
+    mapa[item.cat].push({si, item, idx});
+  });
+
+  let metaPill;
+  if(isPendente) metaPill = '<span class="pill orcamento">Orçamento pendente</span>';
+  else if(isRecusado) metaPill = '<span class="pill recusado">Orçamento recusado</span>';
+  else metaPill = `<span class="pill ${s.status}">${labelStatus(s.status)}</span>`;
+
+  let mainActions;
+  if(isPendente){
+    mainActions = `
+      <button class="btn success" data-action="aprovar-orcamento">✓ Aprovar</button>
+      <button class="btn danger" data-action="recusar-orcamento">✕ Recusar</button>`;
+  } else if(isRecusado){
+    mainActions = `
+      <button class="btn block" data-action="reabrir-orcamento">↻ Reabrir como pendente</button>`;
+  } else {
+    mainActions = `
+      <button class="btn primary" data-action="modo-separacao">Iniciar separação</button>
+      <button class="btn" data-action="modo-retorno">Retorno</button>`;
+  }
+
+  let bottomActions;
+  if(isOrcamento){
+    bottomActions = `
+      <div class="actions-row" style="margin-top:16px">
+        <button class="btn" data-action="add-itens-servico">+ Item</button>
+      </div>`;
+  } else {
+    bottomActions = `
+      <div class="actions-row" style="margin-top:16px">
+        <button class="btn" data-action="add-itens-servico">+ Item</button>
+        <button class="btn primary" data-action="concluir-servico">${s.status === 'concluido' ? 'Reabrir' : 'Concluir'}</button>
+      </div>`;
+  }
+
+  const mostrarVoltarOrc = !isOrcamento && (s.status === 'proximo' || s.status === 'andamento');
+  const voltarOrcamentoHtml = mostrarVoltarOrc ? `
+    <div class="actions-row">
+      <button class="btn ghost" data-action="voltar-orcamento" style="color:var(--muted)">↩ Voltar para orçamento</button>
+    </div>` : '';
+
+  const checklistSection = `
+  <div class="section-title">Checklist ${isOrcamento ? '(do orçamento)' : 'de execução'}${
+    ck.total ? ` — ${ck.done}/${ck.total}` : ''
+  }</div>
+  ${ck.total ? `
+    <div style="padding:0 16px 8px">
+      <div class="progress ${ck.pct===100?'ok':''}" style="margin:0">
+        <div style="width:${ck.pct}%"></div>
+      </div>
+    </div>
+    <div class="stack">
+      ${s.checklist.map((ckIt, idx) => `
+        <div class="check-row ${ckIt.feito?'on':''}">
+          <button class="tg-check ${ckIt.feito?'on':''}" data-action="toggle-check" data-idx="${idx}" title="Marcar passo">${ckIt.feito?'✓':''}</button>
+          <div class="txt" data-action="edit-check" data-idx="${idx}">${esc(ckIt.texto)}</div>
+          <button class="tg-del" data-action="del-check" data-idx="${idx}" title="Remover passo">🗑</button>
+        </div>
+      `).join('')}
+    </div>
+  ` : `
+    <div style="padding:0 16px 10px">
+      <p class="muted small center" style="padding:12px 0">Nenhum passo definido ainda</p>
+    </div>
+  `}
+  <div style="padding:6px 16px 4px">
+    <button class="btn block" data-action="add-check">+ Passo</button>
+  </div>`;
+
+  return `
+  <div class="screen-head">
+    <button class="back" data-action="voltar-servicos">←</button>
+    <h1>${esc(s.nome)}</h1>
+    <button class="icon-btn" data-action="toggle-valores" title="${ocultarValores?'Mostrar valores':'Ocultar valores'}">${ocultarValores ? '🙈' : '👁️'}</button>
+  </div>
+  <div class="meta-line">${esc(s.cliente)} · ${fmtData(s.data)} · ${metaPill}</div>
+
+  ${!isOrcamento ? `
+  <div style="padding:0 16px 8px;display:flex;align-items:center;gap:10px">
+    <div class="progress" style="flex:1;margin:0"><div style="width:${pct}%"></div></div>
+    <span class="small muted">${sep}/${total}</span>
+  </div>` : ''}
+
+  ${!isOrcamento && falt ? `<div class="hint warn">⚠️ ${falt} item(ns) faltando — resolva na aba Compras</div>` : ''}
+
+  <div class="actions-row">${mainActions}</div>
+
+  ${checklistSection}
+
+  <div class="section-title">Itens${isOrcamento ? ' do orçamento' : ''}</div>
+  ${grupos.length ? grupos.map(g => `
+    <div class="section-title" style="padding-top:8px;font-size:11px">${esc(g.cat)}</div>
+    <div class="stack">
+      ${g.arr.map(({si,item,idx}) => `
+        <div class="item-row ${!isOrcamento && si.status==='separado'?'done':''} ${!isOrcamento && si.status==='faltando'?'miss':''}">
+          <div class="grow">
+            <div class="name">${esc(item.nome)}</div>
+            <div class="sub">${si.qtd} ${esc(item.un)}</div>
+          </div>
+          ${!isOrcamento ? `
+          <div class="toggle-group">
+            <button class="tg ${si.status==='separado'?'on ok':''}" data-action="set-status" data-idx="${idx}" data-st="separado">✓</button>
+            <button class="tg ${si.status==='faltando'?'on warn':''}" data-action="set-status" data-idx="${idx}" data-st="faltando">!</button>
+          </div>` : ''}
+          <div class="qty">
+            <button data-action="qtd" data-idx="${idx}" data-delta="-1">−</button>
+            <span>${si.qtd}</span>
+            <button data-action="qtd" data-idx="${idx}" data-delta="1">+</button>
+          </div>
+          <button class="tg-del" data-action="remover-item-servico" data-idx="${idx}" title="Remover item">🗑</button>
+        </div>`).join('')}
+    </div>`).join('') :
+    `<div class="empty" style="padding:24px"><div class="big">📦</div><p>Nenhum item ainda</p></div>`}
+
+  <div class="section-title">Valores ${isOrcamento ? '(do orçamento)' : ''}</div>
+  ${(s.valores || []).length ? `
+    <div style="padding:0 16px 10px">
+      <div class="card" style="cursor:default;padding:12px">
+        <div style="display:flex;justify-content:space-between;gap:8px;text-align:center">
+          <div style="flex:1">
+            <div class="small muted">Total</div>
+            <div style="font-weight:700;font-size:15px">${msk(tv.total)}</div>
+          </div>
+          <div style="flex:1">
+            <div class="small muted">Recebido</div>
+            <div style="font-weight:700;font-size:15px;color:var(--ok)">${msk(tv.recebido)}</div>
+          </div>
+          <div style="flex:1">
+            <div class="small muted">Pendente</div>
+            <div style="font-weight:700;font-size:15px;color:${tv.pendente > 0 ? 'var(--warn)' : 'var(--muted)'}">${msk(tv.pendente)}</div>
+          </div>
+        </div>
+        ${!isOrcamento && s.status !== 'concluido' && tv.pendente > 0 ? `
+          <div class="small muted" style="text-align:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+            ⚠️ A cobrar só entra no "A receber" após <b>concluir</b> o serviço
+          </div>` : ''}
+        ${isPendente ? `
+          <div class="small muted" style="text-align:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+            📝 Orçamento não entra em relatórios financeiros até ser <b>aprovado</b>
+          </div>` : ''}
+      </div>
+    </div>
+    <div class="stack">
+      ${(s.valores || []).map((v, idx) => `
+        <div class="item-row" style="cursor:pointer" data-action="editar-valor" data-idx="${idx}">
+          <div class="grow">
+            <div class="name">${esc(v.descricao)}</div>
+            <div class="sub">${v.recebido ? `Recebido${v.data ? ' · ' + fmtData(v.data) : ''}` : 'Pendente'}</div>
+          </div>
+          <div style="font-weight:700;font-size:15px;${v.recebido ? 'color:var(--ok)' : 'color:var(--text)'}">${msk(v.valor)}</div>
+          <button class="tg ${v.recebido ? 'on ok' : ''}" data-action="toggle-valor" data-idx="${idx}" title="Marcar como recebido">$</button>
+        </div>
+      `).join('')}
+    </div>
+  ` : `
+    <div style="padding:0 16px 10px"><p class="muted small center" style="padding:12px 0">Nenhum valor lançado</p></div>
+  `}
+  <div style="padding:6px 16px 4px">
+    <button class="btn block" data-action="add-valor">+ Lançar valor</button>
+  </div>
+
+  <div class="section-title">Observações</div>
+  <div style="padding:0 16px">
+    <div class="card" style="cursor:pointer;display:flex;align-items:flex-start;gap:10px"
+      data-action="editar-obs">
+      <div class="grow" style="white-space:pre-wrap">${
+        s.obs ? esc(s.obs) : '<span class="muted">Toque para adicionar observações...</span>'
+      }</div>
+      <span style="color:var(--muted);font-size:14px;flex:0 0 auto">✏️</span>
+    </div>
+  </div>
+
+  ${bottomActions}
+  ${voltarOrcamentoHtml}
+  <div class="actions-row">
+    <button class="btn ghost" data-action="duplicar-servico">Duplicar</button>
+    <button class="btn ghost" data-action="compartilhar-servico">Compartilhar</button>
+    <button class="btn ghost" data-action="excluir-servico" style="color:var(--danger)">Excluir</button>
+  </div>`;
+}
+
+function viewSeparacao(){
+  const s = db.servicos.find(x => x.id === nav.servicoId);
+  if(!s){ nav.tela = 'detalhe'; return ''; }
+  const pend = s.itens.filter(i => i.status === 'pendente').length;
+  const falt = s.itens.filter(i => i.status === 'faltando').length;
+
+  return `
+  <div class="screen-head">
+    <button class="back" data-action="sair-modo">←</button>
+    <h1>Separação</h1>
+  </div>
+  <div class="meta-line">${esc(s.nome)} · ${esc(s.cliente)}</div>
+  <div class="hint">Restam <b>${pend}</b> pendente(s)${falt ? ` · <span class="warn">${falt} faltando</span>` : ''}</div>
+  <div class="stack">
+    ${s.itens.map((si, idx) => {
+      const item = db.itens.find(i => i.id === si.itemId); if(!item) return '';
+      return `<div class="item-row ${si.status==='separado'?'done':''} ${si.status==='faltando'?'miss':''}">
+        <div class="grow">
+          <div class="name">${esc(item.nome)}</div>
+          <div class="sub">${si.qtd} ${esc(item.un)} · ${esc(item.cat)}</div>
+        </div>
+        <div class="toggle-group">
+          <button class="tg ${si.status==='separado'?'on ok':''}" data-action="set-status" data-idx="${idx}" data-st="separado">✓</button>
+          <button class="tg ${si.status==='faltando'?'on warn':''}" data-action="set-status" data-idx="${idx}" data-st="faltando">!</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="actions-row" style="margin-top:16px">
+    <button class="btn primary block" data-action="sair-modo">Finalizar separação</button>
+  </div>`;
+}
+
+function viewRetorno(){
+  const s = db.servicos.find(x => x.id === nav.servicoId);
+  if(!s){ nav.tela = 'detalhe'; return ''; }
+  const arr = s.itens.map((si, idx) => ({si, idx})).filter(x => ['separado','usado','devolvido'].includes(x.si.status));
+
+  return `
+  <div class="screen-head">
+    <button class="back" data-action="sair-modo">←</button>
+    <h1>Retorno</h1>
+  </div>
+  <div class="meta-line">${esc(s.nome)} · ${esc(s.cliente)}</div>
+  <div class="hint">Marque o que <b>voltou</b> e o que foi <b>consumido</b></div>
+  <div class="stack">
+    ${arr.length ? arr.map(({si, idx}) => {
+      const item = db.itens.find(i => i.id === si.itemId); if(!item) return '';
+      return `<div class="item-row">
+        <div class="grow">
+          <div class="name">${esc(item.nome)}</div>
+          <div class="sub">${si.qtd} ${esc(item.un)}</div>
+        </div>
+        <div class="toggle-group">
+          <button class="tg ${si.status==='devolvido'?'on ok':''}" data-action="set-status" data-idx="${idx}" data-st="devolvido">↩</button>
+          <button class="tg ${si.status==='usado'?'on warn':''}" data-action="set-status" data-idx="${idx}" data-st="usado">✕</button>
+        </div>
+      </div>`;
+    }).join('') : `<div class="empty"><div class="big">↩️</div><p>Nada separado ainda</p></div>`}
+  </div>
+  <div class="actions-row" style="margin-top:16px">
+    <button class="btn primary block" data-action="sair-modo">Pronto</button>
+  </div>`;
+}
+
+/* ================= VIEWS: COMPRAS ================= */
+function viewCompras(){
+  const mapa = {};
+  db.servicos.forEach(s => {
+    if(s.tipo === 'orcamento') return;
+    if(s.status === 'concluido') return;
+    s.itens.forEach(si => {
+      if(si.status !== 'faltando') return;
+      const item = db.itens.find(i => i.id === si.itemId); if(!item) return;
+      if(!mapa[item.id]) mapa[item.id] = {item, total:0, linhas:[]};
+      mapa[item.id].total += si.qtd;
+      mapa[item.id].linhas.push({s, si});
+    });
+  });
+  const arr = Object.values(mapa);
+
+  return `
+  <div class="topbar"><div><h1>Compras</h1>
+    <p class="small muted">${arr.length} item(ns) faltando</p></div></div>
+  <div class="list">
+    ${arr.length ? arr.map(g => `
+      <div class="card" style="cursor:default">
+        <div class="card-head">
+          <div><strong>${esc(g.item.nome)}</strong>
+            <p class="small muted">${esc(g.item.cat)} · ${esc(g.item.local||'')}</p></div>
+          <span class="pill andamento">${g.total} ${esc(g.item.un)}</span>
+        </div>
+        ${g.linhas.map(l => `
+          <div class="row-item">
+            <div class="grow">
+              <div class="small"><b>${esc(l.s.nome)}</b></div>
+              <div class="small muted">${esc(l.s.cliente)} · ${l.si.qtd} ${esc(g.item.un)}</div>
+            </div>
+            <button class="btn mini" data-action="comprado" data-sid="${l.s.id}" data-iid="${l.si.itemId}">Comprei</button>
+          </div>`).join('')}
+      </div>`).join('') :
+      `<div class="empty"><div class="big">✅</div><p>Nada faltando!</p>
+       <p class="small">Marque itens com "!" na tela do serviço</p></div>`}
+  </div>`;
+}
+
+/* ================= VIEWS: FINANCEIRO ================= */
+function viewFinanceiro(){
+  const meses = mesesComValores();
+
+  if(nav.mesFin === null || nav.mesFin === undefined){
+    nav.mesFin = meses.length ? meses[0] : 'all';
+  }
+  if(nav.mesFin !== 'all' && !meses.includes(nav.mesFin)){
+    nav.mesFin = meses.length ? meses[0] : 'all';
+  }
+
+  const mesAtual = nav.mesFin;
+  const filtro = nav.filtroFin || 'pendente';
+  const tot = financeiroTotais(mesAtual);
+
+  let comValores = db.servicos.filter(s => s.tipo === 'servico' && (s.valores || []).length > 0);
+
+  if(mesAtual !== 'all'){
+    comValores = comValores.filter(s => s.data && s.data.startsWith(mesAtual));
+  }
+
+  if(filtro === 'pendente'){
+    comValores = comValores.filter(s => s.status === 'concluido' && totaisValores(s).pendente > 0.001);
+  } else if(filtro === 'recebido'){
+    comValores = comValores.filter(s => {
+      const vals = s.valores || [];
+      return vals.length > 0 && vals.every(v => v.recebido);
+    });
+  }
+
+  comValores.sort((a,b) => {
+    const ta = totaisValores(a), tb = totaisValores(b);
+    const pa = a.status === 'concluido' && ta.pendente > 0.001;
+    const pb = b.status === 'concluido' && tb.pendente > 0.001;
+    if(pa !== pb) return pb ? 1 : -1;
+    return tb.total - ta.total;
+  });
+
+  const mesesChips = meses.map(m =>
+    `<button class="chip ${mesAtual===m?'on':''}" data-action="filtro-mes" data-m="${m}">${fmtMes(m)}</button>`
+  ).join('') + `<button class="chip ${mesAtual==='all'?'on':''}" data-action="filtro-mes" data-m="all">Todos</button>`;
+
+  const subtituloMes = mesAtual === 'all'
+    ? 'Todos os meses'
+    : (() => {
+        const [y,m] = mesAtual.split('-');
+        const nomes = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+        return nomes[+m-1] + ' ' + y;
+      })();
+
+  function cardFin(s){
+    const tv = totaisValores(s);
+    const todosPagos = tv.total > 0 && tv.pendente <= 0.001;
+    const concluido = s.status === 'concluido';
+
+    let pillClass, pillLabel;
+    if(todosPagos){ pillClass = 'concluido'; pillLabel = 'Pago'; }
+    else if(concluido){ pillClass = 'andamento'; pillLabel = 'A receber'; }
+    else { pillClass = 'proximo'; pillLabel = labelStatus(s.status); }
+
+    const showRecebido = tv.recebido > 0.001;
+    const showPendente = !todosPagos && concluido;
+
+    return `<div class="card" data-action="abrir-servico-fin" data-id="${s.id}">
+      <div class="card-head">
+        <div style="min-width:0">
+          <strong>${esc(s.nome)}</strong>
+          <p class="small muted">${esc(s.cliente)} · ${fmtData(s.data)}</p>
+        </div>
+        <span class="pill ${pillClass}">${pillLabel}</span>
+      </div>
+      <div class="fin-row">
+        <span class="small muted">Total</span>
+        <span class="small" style="font-weight:700">${msk(tv.total)}</span>
+      </div>
+      ${showRecebido ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <span class="small muted">Recebido</span>
+        <span class="small" style="font-weight:700;color:var(--ok)">${msk(tv.recebido)}</span>
+      </div>` : ''}
+      ${showPendente ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <span class="small muted">A receber</span>
+        <span class="small" style="font-weight:700;color:var(--warn)">${msk(tv.pendente)}</span>
+      </div>` : ''}
+      ${!concluido && !todosPagos ? `
+      <div class="small muted" style="margin-top:6px;font-style:italic">Finalize o serviço para cobrar</div>` : ''}
+    </div>`;
+  }
+
+  return `
+  <div class="topbar"><div><h1>Valores</h1>
+    <p class="small muted">Controle financeiro</p></div></div>
+
+  ${meses.length ? `<div class="chips">${mesesChips}</div>` : ''}
+
+  <div class="fin-hero">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div class="lbl">Total movimentado · ${subtituloMes}</div>
+      <button class="eye-btn" data-action="toggle-valores" title="${ocultarValores?'Mostrar valores':'Ocultar valores'}">${ocultarValores ? '🙈' : '👁️'}</button>
+    </div>
+    <div class="big">${msk(tot.total)}</div>
+    <div class="cols">
+      <div>
+        <div class="lbl">✅ Recebido</div>
+        <div class="v">${msk(tot.recebido)}</div>
+      </div>
+      <div>
+        <div class="lbl">⏳ A receber</div>
+        <div class="v">${msk(tot.pendente)}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chips">
+    <button class="chip ${filtro==='pendente'?'on':''}" data-action="filtro-fin" data-f="pendente">A receber</button>
+    <button class="chip ${filtro==='recebido'?'on':''}" data-action="filtro-fin" data-f="recebido">Recebidos</button>
+    <button class="chip ${filtro==='todos'?'on':''}" data-action="filtro-fin" data-f="todos">Todos</button>
+  </div>
+
+  <div class="list">
+    ${comValores.length ? comValores.map(cardFin).join('') :
+    `<div class="empty"><div class="big">💰</div><p>${
+      filtro === 'pendente' ? 'Nada a receber 🎉' :
+      filtro === 'recebido' ? 'Nenhum serviço totalmente pago ainda' :
+      'Nenhum valor lançado ainda'
+    }</p><p class="small">${
+      filtro === 'pendente'
+        ? 'A cobrar entra aqui quando um serviço é concluído'
+        : 'Lance valores dentro dos serviços'
+    }</p></div>`}
+  </div>`;
+}
+
+/* ================= VIEWS: TEMPLATES ================= */
+function viewTemplatesLista(){
+  return `
+  <div class="topbar"><div><h1>Kits</h1>
+    <p class="small muted">Modelos reutilizáveis</p></div></div>
+  <div class="list">
+    ${db.templates.length ? db.templates.map(t => `
+      <div class="card" data-action="abrir-template" data-id="${t.id}">
+        <div class="card-head">
+          <div><strong>${esc(t.nome)}</strong>
+            <p class="small muted">${t.itens.length} item(ns) padrão</p></div>
+          <span style="font-size:18px;color:var(--muted)">›</span>
+        </div>
+      </div>`).join('') :
+      `<div class="empty"><div class="big">📦</div><p>Nenhum kit ainda</p></div>`}
+  </div>
+  <button class="fab" data-action="novo-template">+</button>`;
+}
+
+function viewTemplateDetalhe(){
+  const t = db.templates.find(x => x.id === nav.templateId);
+  if(!t){ nav.tela = 'lista'; return ''; }
+  return `
+  <div class="screen-head">
+    <button class="back" data-action="voltar-templates">←</button>
+    <h1>${esc(t.nome)}</h1>
+  </div>
+  ${t.obs ? `<div class="meta-line">${esc(t.obs)}</div>` : ''}
+  <div class="stack">
+    ${t.itens.length ? t.itens.map((ti, idx) => {
+      const item = db.itens.find(i => i.id === ti.itemId); if(!item) return '';
+      return `<div class="item-row">
+        <div class="grow">
+          <div class="name">${esc(item.nome)}</div>
+          <div class="sub">${esc(item.cat)}</div>
+        </div>
+        <div class="qty">
+          <button data-action="qtd-template" data-idx="${idx}" data-delta="-1">−</button>
+          <span>${ti.qtd}</span>
+          <button data-action="qtd-template" data-idx="${idx}" data-delta="1">+</button>
+        </div>
+        <button class="tg" data-action="remover-item-template" data-idx="${idx}" style="color:var(--danger)">✕</button>
+      </div>`;
+    }).join('') : `<div class="empty"><div class="big">📦</div><p>Kit vazio</p></div>`}
+  </div>
+  <div class="actions-row" style="margin-top:16px">
+    <button class="btn primary block" data-action="add-itens-template">+ Item</button>
+  </div>
+  <div class="actions-row">
+    <button class="btn ghost" data-action="excluir-template" style="color:var(--danger)">Excluir kit</button>
+  </div>`;
+}
+
+/* ================= VIEWS: ITENS ================= */
+function viewItensLista(){
+  const b = nav.buscaItens.toLowerCase().trim();
+  let list = db.itens.slice();
+  if(b) list = list.filter(i => (i.nome+' '+i.cat).toLowerCase().includes(b));
+  const grupos = [], mapa = {};
+  list.forEach(i => { if(!mapa[i.cat]){ mapa[i.cat]=[]; grupos.push({cat:i.cat, arr:mapa[i.cat]}); } mapa[i.cat].push(i); });
+
+  return `
+  <div class="topbar"><div><h1>Itens</h1>
+    <p class="small muted">${db.itens.length} no catálogo</p></div></div>
+  <div class="searchbar"><input data-input="busca-itens" placeholder="Buscar item..."
+    value="${esc(nav.buscaItens)}"></div>
+  ${grupos.map(g => `
+    <div class="section-title">${esc(g.cat)}</div>
+    <div class="stack">
+      ${g.arr.map(i => `
+        <div class="item-row" data-action="editar-item" data-id="${i.id}" style="cursor:pointer">
+          <div class="grow">
+            <div class="name">${esc(i.nome)}</div>
+            <div class="sub">${esc(i.un)} · R$ ${(i.custo||0).toFixed(2).replace('.',',')} · ${esc(i.local||'—')}</div>
+          </div>
+          <span style="color:var(--muted)">›</span>
+        </div>`).join('')}
+    </div>`).join('')}
+  ${list.length ? '' : `<div class="empty"><div class="big">🔧</div><p>Nenhum item</p></div>`}
+  <button class="fab" data-action="novo-item">+</button>`;
+}
+
+/* ================= VIEWS: AJUSTES ================= */
+function viewAjustes(){
+  const size = (new Blob([JSON.stringify(db)]).size/1024).toFixed(1);
+  const orcCount = db.servicos.filter(s => s.tipo === 'orcamento').length;
+  const servCount = db.servicos.filter(s => s.tipo === 'servico').length;
+  return `
+  <div class="topbar"><div><h1>Ajustes</h1></div></div>
+  <div class="stack">
+    <div class="card" style="cursor:default">
+      <strong>Dados</strong>
+      <p class="small muted">${servCount} serviços · ${orcCount} orçamentos · ${db.templates.length} kits · ${db.itens.length} itens · ${size} KB</p>
+    </div>
+    <button class="btn block" data-action="exportar">⬇️ Exportar backup (JSON)</button>
+    <button class="btn block" data-action="importar">⬆️ Importar backup</button>
+    <button class="btn block danger" data-action="resetar">🗑️ Restaurar dados de exemplo</button>
+    <div class="card" style="cursor:default">
+      <strong>Conta</strong>
+      <p class="small muted">${esc(usuarioAtual ? usuarioAtual.email : '')}</p>
+    </div>
+    <button class="btn block" data-action="sair">🚪 Sair da conta</button>
+    <p class="hint">Os dados ficam salvos na sua conta (Firebase) e sincronizam entre aparelhos. O backup em JSON continua disponível como cópia extra.</p>
+  </div>`;
+}
+
+/* ================= NAV ================= */
+function bottomNav(){
+  const tabs = [
+    {id:'servicos',   icon:'📋', label:'Serviços'},
+    {id:'templates',  icon:'📦', label:'Kits'},
+    {id:'itens',      icon:'🔧', label:'Itens'},
+    {id:'compras',    icon:'🛒', label:'Compras'},
+    {id:'financeiro', icon:'💰', label:'Valores'},
+    {id:'ajustes',    icon:'⚙️', label:'Ajustes'},
+  ];
+  const f = faltantesCount();
+  const fp = servicosPendentesCount();
+  return `<nav class="bottomnav">${tabs.map(t => {
+    let badge = '';
+    if(t.id==='compras' && f)      badge = `<i class="dot">${f}</i>`;
+    if(t.id==='financeiro' && fp)  badge = `<i class="dot">${fp}</i>`;
+    return `
+    <button class="${nav.aba===t.id?'active':''}" data-action="ir-aba" data-aba="${t.id}">
+      <span class="nav-icon">${t.icon}${badge}</span>
+      <span>${t.label}</span>
+    </button>`;
+  }).join('')}</nav>`;
+}
+
+/* ================= MODAIS ================= */
+function renderModal(){
+  if(!modal) return '';
+  let corpo = '';
+  if(modal.tipo === 'servico-novo')       corpo = modalServicoNovo();
+  else if(modal.tipo === 'template-novo') corpo = modalTemplateNovo();
+  else if(modal.tipo === 'item')          corpo = modalItem();
+  else if(modal.tipo === 'add-itens')     corpo = modalAddItens();
+  else if(modal.tipo === 'valor')         corpo = modalValor();
+  else if(modal.tipo === 'observacao')    corpo = modalObservacao();
+  else if(modal.tipo === 'checklist')     corpo = modalChecklist();
+
+  return `<div class="overlay" data-action="overlay">${corpo}</div>`;
+}
+
+function modalServicoNovo(){
+  const kitsHtml = db.templates.length ? db.templates.map(t => `
+    <label class="kit-opt">
+      <input type="checkbox" name="kits" value="${t.id}">
+      <div style="flex:1;min-width:0">
+        <span class="kit-name">${esc(t.nome)}</span>
+        <span class="kit-sub">${t.itens.length} item(ns)${t.obs ? ' · ' + esc(t.obs) : ''}</span>
+      </div>
+    </label>
+  `).join('') : `<p class="muted small center" style="padding:14px 0">Nenhum kit cadastrado ainda</p>`;
+
+  return `<div class="sheet">
+    <div class="sheet-head"><h2>Novo serviço</h2>
+      <button class="icon-btn" data-action="fechar-modal">✕</button></div>
+    <form data-form="servico-novo" style="overflow-y:auto">
+      <label>Nome<input name="nome" required placeholder="Ex.: Instalação Split 12k"></label>
+      <label>Cliente / Local<input name="cliente" required placeholder="Ex.: João — Centro"></label>
+      <label>Data<input type="date" name="data" value="${hoje()}"></label>
+      <label>Kits para incluir <span class="muted" style="font-weight:400;text-transform:none">(pode marcar vários)</span></label>
+      <div class="kits-select">${kitsHtml}</div>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:6px;margin-bottom:12px;
+        padding:11px 13px;border-radius:11px;background:#f4f5f7;border:1px solid var(--border)">
+        <input type="checkbox" name="ehOrcamento" class="cb">
+        <div style="flex:1;min-width:0">
+          <div style="color:var(--text);font-size:14px;font-weight:600">Salvar como orçamento</div>
+          <div class="small muted" style="font-weight:400">Não aparece em compras nem em valores até ser aprovado</div>
+        </div>
+      </label>
+      <label>Observações<textarea name="obs" rows="2"></textarea></label>
+      <div class="sheet-foot">
+        <button type="button" class="btn ghost" data-action="fechar-modal">Cancelar</button>
+        <button type="submit" class="btn primary">Criar</button>
+      </div>
+    </form></div>`;
+}
+
+function modalTemplateNovo(){
+  return `<div class="sheet">
+    <div class="sheet-head"><h2>Novo kit</h2>
+      <button class="icon-btn" data-action="fechar-modal">✕</button></div>
+    <form data-form="template-novo">
+      <label>Nome do kit<input name="nome" required placeholder="Ex.: Instalação Split 12k"></label>
+      <label>Descrição<textarea name="obs" rows="2"></textarea></label>
+      <div class="sheet-foot">
+        <button type="button" class="btn ghost" data-action="fechar-modal">Cancelar</button>
+        <button type="submit" class="btn primary">Criar</button>
+      </div>
+    </form></div>`;
+}
+
+function modalItem(){
+  const it = modal.itemId ? db.itens.find(i => i.id === modal.itemId) : null;
+  return `<div class="sheet">
+    <div class="sheet-head"><h2>${it ? 'Editar item' : 'Novo item'}</h2>
+      <button class="icon-btn" data-action="fechar-modal">✕</button></div>
+    <form data-form="item" data-id="${it ? it.id : ''}">
+      <label>Nome<input name="nome" required value="${esc(it?.nome||'')}"></label>
+      <label>Categoria<input name="cat" list="cats" required value="${esc(it?.cat||'')}">
+        <datalist id="cats">${db.categorias.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      </label>
+      <label>Unidade<input name="un" placeholder="un / m / kg / par" value="${esc(it?.un||'un')}"></label>
+      <label>Custo médio (R$)<input name="custo" type="number" step="0.01" value="${it?.custo ?? ''}"></label>
+      <label>Local de estoque<input name="local" value="${esc(it?.local||'')}"></label>
+      <div class="sheet-foot">
+        ${it ? `<button type="button" class="btn danger" data-action="excluir-item" data-id="${it.id}">Excluir</button>` : ''}
+        <button type="submit" class="btn primary">Salvar</button>
+      </div>
+    </form></div>`;
+}
+
+function modalValor(){
+  const s = db.servicos.find(x => x.id === nav.servicoId);
+  if(!s){ modal = null; return ''; }
+  const idx = modal.idx;
+  const v = (idx !== null && idx !== undefined) ? s.valores[idx] : null;
+
+  return `<div class="sheet">
+    <div class="sheet-head"><h2>${v ? 'Editar valor' : 'Novo valor'}</h2>
+      <button class="icon-btn" data-action="fechar-modal">✕</button></div>
+    <form data-form="valor" data-idx="${idx ?? ''}">
+      <label>Descrição<input name="descricao" required placeholder="Ex.: Mão de obra" value="${esc(v?.descricao || '')}"></label>
+      <label>Valor (R$)<input name="valor" type="text" inputmode="decimal" required placeholder="0,00" value="${v?.valor ?? ''}"></label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:4px">
+        <input type="checkbox" name="recebido" class="cb" ${v?.recebido ? 'checked' : ''}>
+        <span>Já recebido</span>
+      </label>
+      <div class="sheet-foot">
+        ${v ? `<button type="button" class="btn danger" data-action="excluir-valor" data-idx="${idx}">Excluir</button>` : ''}
+        <button type="submit" class="btn primary">Salvar</button>
+      </div>
+    </form></div>`;
+}
+
+function modalObservacao(){
+  const s = db.servicos.find(x => x.id === nav.servicoId);
+  if(!s){ modal = null; return ''; }
+  return `<div class="sheet">
+    <div class="sheet-head"><h2>Observações</h2>
+      <button class="icon-btn" data-action="fechar-modal">✕</button></div>
+    <form data-form="obs">
+      <label>Anotações do serviço
+        <textarea name="obs" rows="6" placeholder="Detalhes de execução, informações do cliente, pendências...">${esc(s.obs || '')}</textarea>
+      </label>
+      <div class="sheet-foot">
+        <button type="button" class="btn ghost" data-action="fechar-modal">Cancelar</button>
+        <button type="submit" class="btn primary">Salvar</button>
+      </div>
+    </form></div>`;
+}
+
+function modalChecklist(){
+  const s = db.servicos.find(x => x.id === nav.servicoId);
+  if(!s){ modal = null; return ''; }
+  const idx = modal.idx;
+  const ck = (idx !== null && idx !== undefined) ? (s.checklist||[])[idx] : null;
+
+  return `<div class="sheet">
+    <div class="sheet-head"><h2>${ck ? 'Editar passo' : 'Novo passo'}</h2>
+      <button class="icon-btn" data-action="fechar-modal">✕</button></div>
+    <form data-form="check">
+      <label>Descrição do passo
+        <input name="texto" required placeholder="Ex.: Desligar disjuntor" value="${esc(ck?.texto || '')}">
+      </label>
+      <div class="sheet-foot">
+        <button type="button" class="btn ghost" data-action="fechar-modal">Cancelar</button>
+        <button type="submit" class="btn primary">Salvar</button>
+      </div>
+    </form></div>`;
+}
+
+function modalAddItens(){
+  const alvo = modal.alvo === 'servico'
+    ? db.servicos.find(s => s.id === modal.id)
+    : db.templates.find(t => t.id === modal.id);
+  if(!alvo){ modal = null; return ''; }
+
+  const temKits = modal.alvo === 'servico' && db.templates.length > 0;
+  const tab = (modal.tab === 'kits' && temKits) ? 'kits' : 'itens';
+  const isOrcamentoAlvo = modal.alvo === 'servico' && alvo.tipo === 'orcamento';
+  const titulo = isOrcamentoAlvo ? 'Adicionar item ao orçamento' : 'Adicionar item ao serviço';
+
+  const tabs = temKits ? `
+    <div class="chips" style="padding:0 0 12px;flex-shrink:0">
+      <button class="chip ${tab==='itens'?'on':''}" data-action="modal-tab" data-tab="itens">Itens avulsos</button>
+      <button class="chip ${tab==='kits'?'on':''}" data-action="modal-tab" data-tab="kits">Kits (${db.templates.length})</button>
+    </div>` : '';
+
+  let conteudo;
+  if(tab === 'kits'){
+    conteudo = `<div class="sheet-list">
+      ${db.templates.length ? db.templates.map(t => `
+        <div class="row-item">
+          <div class="grow">
+            <div><b>${esc(t.nome)}</b></div>
+            <div class="small muted">${t.itens.length} item(ns)${t.obs ? ' · ' + esc(t.obs) : ''}</div>
+          </div>
+          <button class="btn mini" data-action="add-kit-alvo" data-kit="${t.id}">Adicionar</button>
+        </div>`).join('') :
+        `<p class="muted center" style="padding:20px">Nenhum kit cadastrado</p>`}
+    </div>
+    <p class="hint" style="padding:0">Itens do kit são somados aos já existentes.</p>`;
+  } else {
+    const b = (modal.busca || '').toLowerCase();
+    const lista = db.itens.filter(i => (i.nome + ' ' + i.cat).toLowerCase().includes(b));
+    conteudo = `
+      <input data-input="modal-busca" placeholder="Buscar item..." value="${esc(modal.busca || '')}">
+      <div class="sheet-list">
+        ${lista.length ? lista.map(i => {
+          const cur = alvo.itens.find(x => x.itemId === i.id);
+          return `<div class="row-item">
+            <div class="grow">
+              <div><b>${esc(i.nome)}</b></div>
+              <div class="small muted">${esc(i.cat)} · ${esc(i.un)}</div>
+            </div>
+            <button class="btn mini ${cur ? 'ok' : ''}" data-action="add-item-alvo" data-item="${i.id}">
+              ${cur ? `${cur.qtd} +` : '+'}
+            </button>
+          </div>`;
+        }).join('') : `<p class="muted center" style="padding:20px">Nenhum item encontrado</p>`}
+      </div>`;
+  }
+
+  return `<div class="sheet">
+    <div class="sheet-head"><h2>${titulo}</h2>
+      <button class="icon-btn" data-action="fechar-modal">✕</button></div>
+    ${tabs}
+    ${conteudo}
+    <div class="sheet-foot">
+      ${tab === 'itens' ? `<button class="btn ghost" data-action="novo-item-do-modal">+ Novo item</button>` : ''}
+      <button class="btn primary" data-action="fechar-modal">Pronto</button>
+    </div></div>`;
+}
+
+/* ================= RENDER ================= */
+function render(){
+  const ativo = document.activeElement;
+  const fk = ativo && ativo.dataset ? ativo.dataset.input : null;
+  const fp = fk ? ativo.selectionStart : 0;
+
+  let html = '';
+  if(nav.aba === 'servicos'){
+    if(nav.tela === 'detalhe')        html = viewServicoDetalhe();
+    else if(nav.tela === 'separacao') html = viewSeparacao();
+    else if(nav.tela === 'retorno')   html = viewRetorno();
+    else                              html = viewServicosLista();
+  } else if(nav.aba === 'templates'){
+    html = nav.tela === 'detalhe' ? viewTemplateDetalhe() : viewTemplatesLista();
+  } else if(nav.aba === 'itens'){
+    html = viewItensLista();
+  } else if(nav.aba === 'compras'){
+    html = viewCompras();
+  } else if(nav.aba === 'financeiro'){
+    html = viewFinanceiro();
+  } else {
+    html = viewAjustes();
+  }
+
+  const navHtml = nav.tela === 'lista' ? bottomNav() : '';
+  document.getElementById('app').innerHTML = html + navHtml + renderModal();
+
+  if(fk){
+    const el = document.querySelector(`[data-input="${fk}"]`);
+    if(el){ el.focus(); try{ el.setSelectionRange(fp, fp); }catch(e){} }
+  }
+}
+
+/* ================= AÇÕES ================= */
+const servicoAtual = () => db.servicos.find(s => s.id === nav.servicoId);
+const fecharModal = () => { modal = null; render(); };
+
+document.addEventListener('click', e => {
+  if(e.target.classList.contains('overlay')){ fecharModal(); return; }
+
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const a = el.dataset.action;
+
+  switch(a){
+    case 'ir-aba':
+      nav.aba = el.dataset.aba; nav.tela = 'lista';
+      nav.servicoId = null; nav.templateId = null;
+      nav.voltarAba = null;
+      modal = null;
+      render(); break;
+
+    case 'toggle-valores':
+      ocultarValores = !ocultarValores;
+      localStorage.setItem(LS_OCULTAR, ocultarValores ? '1' : '0');
+      render();
+      break;
+
+    case 'filtro':
+      nav.filtro = el.dataset.f; render(); break;
+
+    case 'filtro-fin':
+      nav.filtroFin = el.dataset.f; render(); break;
+
+    case 'filtro-mes':
+      nav.mesFin = el.dataset.m; render(); break;
+
+    /* --- serviços --- */
+    case 'novo-servico': modal = {tipo:'servico-novo'}; render(); break;
+
+    case 'abrir-servico':
+      nav.voltarAba = null;
+      nav.servicoId = el.dataset.id; nav.tela = 'detalhe'; render(); break;
+
+    case 'abrir-servico-fin':
+      nav.voltarAba = 'financeiro';
+      nav.aba = 'servicos';
+      nav.servicoId = el.dataset.id; nav.tela = 'detalhe'; render(); break;
+
+    case 'voltar-servicos':
+      if(nav.voltarAba){
+        nav.aba = nav.voltarAba;
+        nav.voltarAba = null;
+        nav.tela = 'lista';
+        nav.servicoId = null;
+      } else {
+        nav.tela = 'lista'; nav.servicoId = null;
+      }
+      render(); break;
+
+    case 'sair-modo':
+      nav.tela = 'detalhe'; render(); break;
+
+    case 'modo-separacao':
+      nav.tela = 'separacao'; render(); break;
+
+    case 'modo-retorno':
+      nav.tela = 'retorno'; render(); break;
+
+    /* --- orçamentos --- */
+    case 'aprovar-orcamento': {
+      const s = servicoAtual(); if(!s) break;
+      if(s.tipo !== 'orcamento' || s.orcamentoStatus !== 'pendente') break;
+      s.tipo = 'servico';
+      s.status = s.statusAnterior || 'proximo';
+      s.orcamentoStatus = 'aprovado';
+      delete s.statusAnterior;
+      nav.filtro = s.status;
+      nav.tela = 'lista';
+      nav.servicoId = null;
+      toast('✅ Orçamento aprovado! Agora é um serviço');
+      commit(); break;
+    }
+
+    case 'recusar-orcamento': {
+      const s = servicoAtual(); if(!s) break;
+      if(s.tipo !== 'orcamento' || s.orcamentoStatus !== 'pendente') break;
+      if(!confirm('Marcar este orçamento como recusado?')) break;
+      s.orcamentoStatus = 'recusado';
+      nav.filtro = 'recusado';
+      nav.tela = 'lista';
+      nav.servicoId = null;
+      toast('Orçamento recusado');
+      commit(); break;
+    }
+
+    case 'reabrir-orcamento': {
+      const s = servicoAtual(); if(!s) break;
+      if(s.tipo !== 'orcamento' || s.orcamentoStatus !== 'recusado') break;
+      s.orcamentoStatus = 'pendente';
+      nav.filtro = 'orcamento';
+      nav.tela = 'lista';
+      nav.servicoId = null;
+      toast('Orçamento reaberto');
+      commit(); break;
+    }
+
+    case 'voltar-orcamento': {
+      const s = servicoAtual(); if(!s) break;
+      if(s.tipo !== 'servico') break;
+      if(s.status !== 'proximo' && s.status !== 'andamento') break;
+      if(!confirm('Voltar este serviço para orçamento?\n\nEle sairá dos serviços ativos e valores não contarão em relatórios até ser aprovado novamente.')) break;
+      s.statusAnterior = s.status;
+      s.tipo = 'orcamento';
+      s.orcamentoStatus = 'pendente';
+      nav.filtro = 'orcamento';
+      nav.tela = 'lista';
+      nav.servicoId = null;
+      toast('Serviço voltou para orçamento');
+      commit(); break;
+    }
+
+    case 'set-status': {
+      const s = servicoAtual(); if(!s) break;
+      if(s.tipo === 'orcamento') break;
+      const si = s.itens[+el.dataset.idx]; if(!si) break;
+      const st = el.dataset.st;
+      si.status = (si.status === st) ? 'pendente' : st;
+      commit(); break;
+    }
+
+    case 'qtd': {
+      const s = servicoAtual(); if(!s) break;
+      const si = s.itens[+el.dataset.idx]; if(!si) break;
+      si.qtd = Math.max(1, si.qtd + (+el.dataset.delta));
+      commit(); break;
+    }
+
+    case 'remover-item-servico': {
+      const s = servicoAtual(); if(!s) break;
+      const idx = +el.dataset.idx;
+      const si = s.itens[idx]; if(!si) break;
+      const item = db.itens.find(i => i.id === si.itemId);
+      const nome = item ? item.nome : 'item';
+      if(confirm(`Remover "${nome}" do serviço?`)){
+        s.itens.splice(idx, 1);
+        toast('Item removido');
+        commit();
+      }
+      break;
+    }
+
+    /* --- checklist --- */
+    case 'toggle-check': {
+      const s = servicoAtual(); if(!s) break;
+      if(!Array.isArray(s.checklist)) s.checklist = [];
+      const ck = s.checklist[+el.dataset.idx]; if(!ck) break;
+      ck.feito = !ck.feito;
+      commit(); break;
+    }
+
+    case 'add-check':
+      modal = {tipo:'checklist', idx:null}; render(); break;
+
+    case 'edit-check':
+      modal = {tipo:'checklist', idx:+el.dataset.idx}; render(); break;
+
+    case 'del-check': {
+      const s = servicoAtual(); if(!s) break;
+      const idx = +el.dataset.idx;
+      const ck = s.checklist[idx]; if(!ck) break;
+      if(confirm(`Remover o passo "${ck.texto}"?`)){
+        s.checklist.splice(idx, 1);
+        toast('Passo removido');
+        commit();
+      }
+      break;
+    }
+
+    case 'editar-obs':
+      modal = {tipo:'observacao'}; render(); break;
+
+    case 'add-itens-servico':
+      modal = {tipo:'add-itens', alvo:'servico', id: nav.servicoId, busca:'', tab:'itens'};
+      render(); break;
+
+    case 'add-itens-template':
+      modal = {tipo:'add-itens', alvo:'template', id: nav.templateId, busca:'', tab:'itens'};
+      render(); break;
+
+    case 'modal-tab':
+      modal.tab = el.dataset.tab;
+      render();
+      break;
+
+    case 'add-kit-alvo': {
+      const kit = db.templates.find(t => t.id === el.dataset.kit);
+      const s = db.servicos.find(x => x.id === modal.id);
+      if(!kit || !s){ toast('Erro ao adicionar kit'); break; }
+
+      let novos = 0, atualizados = 0;
+      kit.itens.forEach(ti => {
+        const ex = s.itens.find(x => x.itemId === ti.itemId);
+        if(ex){ ex.qtd += ti.qtd; atualizados++; }
+        else { s.itens.push({itemId: ti.itemId, qtd: ti.qtd, status: 'pendente'}); novos++; }
+      });
+
+      if(novos + atualizados === 0){
+        toast(`Kit "${kit.nome}" está vazio`);
+      } else if(novos > 0 && atualizados > 0){
+        toast(`Kit "${kit.nome}": ${novos} novo(s) + ${atualizados} somado(s)`);
+      } else if(atualizados > 0){
+        toast(`Kit "${kit.nome}": ${atualizados} item(ns) somado(s)`);
+      } else {
+        toast(`Kit "${kit.nome}": ${novos} item(ns) adicionado(s)`);
+      }
+
+      save();
+      render();
+      break;
+    }
+
+    case 'add-item-alvo': {
+      const iid = el.dataset.item;
+      const alvo = modal.alvo === 'servico'
+        ? db.servicos.find(s => s.id === modal.id)
+        : db.templates.find(t => t.id === modal.id);
+      const ex = alvo.itens.find(x => x.itemId === iid);
+      if(ex) ex.qtd++;
+      else alvo.itens.push(modal.alvo === 'servico'
+        ? {itemId:iid, qtd:1, status:'pendente'}
+        : {itemId:iid, qtd:1});
+      save(); render(); break;
+    }
+
+    case 'novo-item-do-modal':
+      modal = {tipo:'item', itemId:null, voltar: modal}; render(); break;
+
+    /* --- valores --- */
+    case 'add-valor':
+      modal = {tipo:'valor', idx:null}; render(); break;
+
+    case 'editar-valor':
+      modal = {tipo:'valor', idx:+el.dataset.idx}; render(); break;
+
+    case 'toggle-valor': {
+      const s = servicoAtual(); if(!s) break;
+      const v = s.valores[+el.dataset.idx]; if(!v) break;
+      v.recebido = !v.recebido;
+      v.data = v.recebido ? hoje() : null;
+      toast(v.recebido ? 'Marcado como recebido ✅' : 'Marcado como pendente');
+      commit(); break;
+    }
+
+    case 'excluir-valor': {
+      const s = servicoAtual(); if(!s) break;
+      if(confirm('Excluir este valor?')){
+        s.valores.splice(+el.dataset.idx, 1);
+        modal = null; toast('Valor excluído'); commit();
+      }
+      break;
+    }
+
+    /* --- status/compartilhar --- */
+    case 'concluir-servico': {
+      const s = servicoAtual(); if(!s) break;
+      if(s.tipo === 'orcamento'){ toast('Use Aprovar ou Recusar'); break; }
+      s.status = s.status === 'concluido' ? 'andamento' : 'concluido';
+      toast(s.status === 'concluido'
+        ? 'Serviço concluído ✅ — valores pendentes vão para "A receber"'
+        : 'Serviço reaberto — valores voltam para "Em aberto"');
+      commit(); break;
+    }
+
+    case 'duplicar-servico': {
+      const s = servicoAtual(); if(!s) break;
+      const novo = JSON.parse(JSON.stringify(s));
+      novo.id = uid(); novo.nome = s.nome + ' (cópia)';
+      novo.data = hoje();
+      delete novo.statusAnterior;
+      if(novo.tipo === 'orcamento'){
+        novo.orcamentoStatus = 'pendente';
+      } else {
+        novo.status = 'proximo';
+      }
+      novo.itens.forEach(i => { if(i.status !== 'faltando') i.status = 'pendente'; });
+      (novo.valores || []).forEach(v => { v.id = uid(); v.recebido = false; v.data = null; });
+      novo.checklist = (novo.checklist || []).map(c => ({id: uid(), texto: c.texto, feito: false}));
+      db.servicos.unshift(novo);
+      nav.servicoId = novo.id;
+      toast(novo.tipo === 'orcamento' ? 'Orçamento duplicado' : 'Serviço duplicado');
+      commit(); break;
+    }
+
+    case 'compartilhar-servico': {
+      const s = servicoAtual(); if(!s) break;
+      let txt = '';
+      if(s.tipo === 'orcamento') txt += `*ORÇAMENTO*\n`;
+      txt += `*${s.nome}*\n${s.cliente} · ${fmtData(s.data)}\n\n`;
+      s.itens.forEach(si => {
+        const it = db.itens.find(i => i.id === si.itemId); if(!it) return;
+        const ic = si.status==='separado'?'✅':si.status==='faltando'?'⚠️':si.status==='devolvido'?'↩️':si.status==='usado'?'✕':'⬜';
+        txt += `${ic} ${it.nome} — ${si.qtd} ${it.un}\n`;
+      });
+      if((s.checklist || []).length){
+        txt += `\n*Checklist:*\n`;
+        s.checklist.forEach(c => {
+          txt += `${c.feito ? '✅' : '⬜'} ${c.texto}\n`;
+        });
+      }
+      if((s.valores || []).length){
+        txt += `\n*Valores:*\n`;
+        s.valores.forEach(v => {
+          txt += `${v.recebido ? '✅' : '⏳'} ${v.descricao} — ${fmtMoney(v.valor)}\n`;
+        });
+        const tv = totaisValores(s);
+        txt += `\nTotal: ${fmtMoney(tv.total)} · Recebido: ${fmtMoney(tv.recebido)} · Pendente: ${fmtMoney(tv.pendente)}`;
+      }
+      if(s.obs) txt += `\n\n*Observações:*\n${s.obs}`;
+      if(navigator.share) navigator.share({title:s.nome, text:txt}).catch(()=>{});
+      else { navigator.clipboard.writeText(txt).then(()=>toast('Lista copiada!')).catch(()=>toast(txt)); }
+      break;
+    }
+
+    case 'excluir-servico':
+      if(confirm('Excluir este serviço?')){
+        const back = nav.voltarAba;
+        db.servicos = db.servicos.filter(s => s.id !== nav.servicoId);
+        nav.servicoId = null;
+        if(back){ nav.aba = back; nav.voltarAba = null; }
+        nav.tela = 'lista';
+        toast('Excluído'); commit();
+      }
+      break;
+
+    case 'comprado': {
+      const s = db.servicos.find(x => x.id === el.dataset.sid); if(!s) break;
+      const si = s.itens.find(i => i.itemId === el.dataset.iid); if(!si) break;
+      si.status = 'separado'; toast('Marcado como comprado'); commit(); break;
+    }
+
+    /* --- templates --- */
+    case 'novo-template': modal = {tipo:'template-novo'}; render(); break;
+
+    case 'abrir-template':
+      nav.templateId = el.dataset.id; nav.tela = 'detalhe'; render(); break;
+
+    case 'voltar-templates':
+      nav.tela = 'lista'; nav.templateId = null; render(); break;
+
+    case 'qtd-template': {
+      const t = db.templates.find(x => x.id === nav.templateId); if(!t) break;
+      const ti = t.itens[+el.dataset.idx]; if(!ti) break;
+      ti.qtd = Math.max(1, ti.qtd + (+el.dataset.delta));
+      commit(); break;
+    }
+
+    case 'remover-item-template': {
+      const t = db.templates.find(x => x.id === nav.templateId); if(!t) break;
+      t.itens.splice(+el.dataset.idx, 1); commit(); break;
+    }
+
+    case 'excluir-template':
+      if(confirm('Excluir este kit?')){
+        db.templates = db.templates.filter(t => t.id !== nav.templateId);
+        nav.tela = 'lista'; nav.templateId = null; toast('Kit excluído'); commit();
+      }
+      break;
+
+    /* --- itens --- */
+    case 'novo-item': modal = {tipo:'item', itemId:null}; render(); break;
+    case 'editar-item': modal = {tipo:'item', itemId: el.dataset.id}; render(); break;
+
+    case 'excluir-item':
+      if(confirm('Excluir item do catálogo? Ele continuará nos serviços já criados.')){
+        db.itens = db.itens.filter(i => i.id !== el.dataset.id);
+        modal = null; toast('Item excluído'); commit();
+      }
+      break;
+
+    case 'fechar-modal': fecharModal(); break;
+
+    /* --- ajustes --- */
+    case 'exportar': {
+      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+      const aEl = document.createElement('a');
+      aEl.href = URL.createObjectURL(blob);
+      aEl.download = `kitservico-${hoje()}.json`;
+      aEl.click(); toast('Backup exportado'); break;
+    }
+
+    case 'importar':
+      document.getElementById('fileImport').click(); break;
+
+    case 'sair':
+      if(confirm('Sair da conta? Seus dados continuam salvos na nuvem.')){
+        salvarNaNuvem();
+        signOut(auth).catch(() => toast('Erro ao sair'));
+      }
+      break;
+
+    case 'resetar':
+      if(confirm('Restaurar dados de exemplo? Os dados atuais serão perdidos.')){
+        db = seed(); save(); toast('Dados restaurados'); render();
+      }
+      break;
+  }
+});
+
+/* ================= INPUTS ================= */
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-input]');
+  if(!el) return;
+  const k = el.dataset.input;
+  if(k === 'busca-servico'){ nav.busca = el.value; render(); }
+  else if(k === 'busca-itens'){ nav.buscaItens = el.value; render(); }
+  else if(k === 'modal-busca'){ modal.busca = el.value; render(); }
+});
+
+/* ================= FORMS ================= */
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-form]');
+  if(!f) return;
+  e.preventDefault();
+  const fd = new FormData(f);
+  const tipo = f.dataset.form;
+
+  if(tipo === 'servico-novo'){
+    const kitsIds = fd.getAll('kits');
+    const ehOrcamento = fd.get('ehOrcamento') === 'on';
+    const itensMap = {};
+    kitsIds.forEach(kid => {
+      const tpl = db.templates.find(t => t.id === kid);
+      if(!tpl) return;
+      tpl.itens.forEach(ti => {
+        if(itensMap[ti.itemId]) itensMap[ti.itemId].qtd += ti.qtd;
+        else itensMap[ti.itemId] = {itemId: ti.itemId, qtd: ti.qtd, status: 'pendente'};
+      });
+    });
+
+    const novo = {
+      id: uid(),
+      tipo: ehOrcamento ? 'orcamento' : 'servico',
+      nome: fd.get('nome').trim(),
+      cliente: fd.get('cliente').trim(),
+      data: fd.get('data') || hoje(),
+      obs: fd.get('obs').trim(),
+      status: 'proximo',
+      itens: Object.values(itensMap),
+      valores: [],
+      checklist: []
+    };
+    if(ehOrcamento) novo.orcamentoStatus = 'pendente';
+
+    db.servicos.unshift(novo);
+    modal = null;
+    nav.servicoId = novo.id; nav.tela = 'detalhe'; nav.aba = 'servicos';
+    nav.filtro = ehOrcamento ? 'orcamento' : 'proximo';
+    nav.voltarAba = null;
+
+    if(ehOrcamento){
+      toast('Orçamento criado — aprovado ou recusado depois');
+    } else {
+      const qtdKits = kitsIds.length;
+      toast(qtdKits === 0 ? 'Serviço criado' :
+            qtdKits === 1 ? 'Serviço criado com 1 kit' :
+            `Serviço criado com ${qtdKits} kits`);
+    }
+    commit(); return;
+  }
+
+  if(tipo === 'template-novo'){
+    const t = {id:uid(), nome:fd.get('nome').trim(), obs:fd.get('obs').trim(), itens:[]};
+    db.templates.unshift(t);
+    modal = null;
+    nav.templateId = t.id; nav.tela = 'detalhe'; nav.aba = 'templates';
+    toast('Kit criado'); commit(); return;
+  }
+
+  if(tipo === 'valor'){
+    const s = servicoAtual(); if(!s){ modal = null; render(); return; }
+    if(!Array.isArray(s.valores)) s.valores = [];
+    const idx = f.dataset.idx;
+    const isNovo = (idx === '' || idx === undefined);
+    const existing = isNovo ? null : s.valores[+idx];
+    const recebido = fd.get('recebido') === 'on';
+
+    const dados = {
+      descricao: (fd.get('descricao') || '').trim() || 'Sem descrição',
+      valor: parseMoney(fd.get('valor')),
+      recebido,
+      data: recebido ? (existing?.data || hoje()) : null
+    };
+
+    if(existing) Object.assign(existing, dados);
+    else s.valores.push({id:uid(), ...dados});
+
+    modal = null;
+    toast('Valor salvo'); commit(); return;
+  }
+
+  if(tipo === 'obs'){
+    const s = servicoAtual(); if(!s){ modal = null; render(); return; }
+    s.obs = (fd.get('obs') || '').trim();
+    modal = null;
+    toast('Observações salvas'); commit(); return;
+  }
+
+  if(tipo === 'check'){
+    const s = servicoAtual(); if(!s){ modal = null; render(); return; }
+    if(!Array.isArray(s.checklist)) s.checklist = [];
+    const texto = (fd.get('texto') || '').trim();
+    if(!texto){ toast('Digite uma descrição'); return; }
+    const idx = modal.idx;
+    if(idx !== null && idx !== undefined){
+      const ck = s.checklist[idx]; if(ck) ck.texto = texto;
+    } else {
+      s.checklist.push({id: uid(), texto, feito: false});
+    }
+    modal = null;
+    toast('Passo salvo'); commit(); return;
+  }
+
+  if(tipo === 'item'){
+    const id = f.dataset.id;
+    const dados = {
+      nome: fd.get('nome').trim(),
+      cat:  fd.get('cat').trim() || 'Outros',
+      un:   fd.get('un').trim() || 'un',
+      custo: parseFloat(fd.get('custo')) || 0,
+      local: fd.get('local').trim()
+    };
+    if(!db.categorias.includes(dados.cat)) db.categorias.push(dados.cat);
+    if(id){
+      const it = db.itens.find(i => i.id === id);
+      Object.assign(it, dados);
+    } else {
+      db.itens.push({id:uid(), ...dados});
+    }
+    modal = modal.voltar ? modal.voltar : null;
+    toast('Item salvo'); commit(); return;
+  }
+});
+
+/* ================= IMPORTAÇÃO ================= */
+document.getElementById('fileImport').addEventListener('change', e => {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const dados = JSON.parse(ev.target.result);
+      if(!dados.itens || !dados.servicos) throw new Error('formato');
+      db = dados;
+      if(!db.categorias) db.categorias = [...new Set(db.itens.map(i => i.cat))];
+      db.servicos.forEach(s => {
+        if(!Array.isArray(s.valores)) s.valores = [];
+        if(!Array.isArray(s.checklist)) s.checklist = [];
+        if(!s.tipo) s.tipo = 'servico';
+        if(s.tipo === 'orcamento' && !s.orcamentoStatus) s.orcamentoStatus = 'pendente';
+        if(typeof s.obs !== 'string') s.obs = '';
+      });
+      save(); toast('Backup importado'); render();
+    } catch(err){ toast('Arquivo inválido'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ================= LOGIN / SINCRONIZAÇÃO ================= */
+const authMsg = (texto, ok) => {
+  const el = document.getElementById('authMsg');
+  el.textContent = texto || '';
+  el.className = 'auth-msg' + (ok ? ' ok' : '');
+};
+const erroAuth = (error) => {
+  const mapa = {
+    'auth/invalid-credential': 'E-mail ou senha incorretos.',
+    'auth/user-not-found': 'Conta não encontrada. Use "Criar conta".',
+    'auth/wrong-password': 'Senha incorreta.',
+    'auth/email-already-in-use': 'Este e-mail já tem conta. Use "Entrar".',
+    'auth/weak-password': 'Senha muito fraca: use pelo menos 6 caracteres.',
+    'auth/invalid-email': 'E-mail inválido.',
+    'auth/too-many-requests': 'Muitas tentativas. Aguarde um pouco e tente de novo.',
+    'auth/network-request-failed': 'Sem conexão com a internet.',
+  };
+  return mapa[error.code] || ('Erro: ' + error.message);
+};
+const credenciais = () => ({
+  email: document.getElementById('authEmail').value.trim(),
+  senha: document.getElementById('authPassword').value,
+});
+
+async function entrar(){
+  const { email, senha } = credenciais();
+  if(!email || !senha){ authMsg('Preencha e-mail e senha.'); return; }
+  authMsg('Entrando…', true);
+  try {
+    await signInWithEmailAndPassword(auth, email, senha);
+    document.getElementById('authPassword').value = '';
+  } catch(error){ authMsg(erroAuth(error)); }
+}
+async function criarConta(){
+  const { email, senha } = credenciais();
+  if(!email || !senha){ authMsg('Preencha e-mail e senha para criar a conta.'); return; }
+  authMsg('Criando conta…', true);
+  try {
+    await createUserWithEmailAndPassword(auth, email, senha);
+    document.getElementById('authPassword').value = '';
+    toast('Conta criada! Bem-vindo ao Kit de Serviço');
+  } catch(error){ authMsg(erroAuth(error)); }
+}
+async function esqueciSenha(){
+  const { email } = credenciais();
+  if(!email){ authMsg('Digite seu e-mail acima para receber o link de redefinição.'); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    authMsg('E-mail de redefinição enviado. Verifique sua caixa de entrada.', true);
+  } catch(error){ authMsg(erroAuth(error)); }
+}
+document.getElementById('loginBtn').addEventListener('click', entrar);
+document.getElementById('registerBtn').addEventListener('click', criarConta);
+document.getElementById('forgotBtn').addEventListener('click', esqueciSenha);
+document.getElementById('authPassword').addEventListener('keydown', e => {
+  if(e.key === 'Enter') entrar();
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if(cancelarAssinatura){ cancelarAssinatura(); cancelarAssinatura = null; }
+  usuarioAtual = user;
+  if(!user){
+    document.getElementById('app').innerHTML = '';
+    document.getElementById('authScreen').style.display = 'flex';
+    authMsg('');
+    return;
+  }
+  authMsg('Carregando seus dados…', true);
+  const ref = doc(firestore, 'usuarios', user.uid);
+  try {
+    const snap = await getDoc(ref);
+    if(snap.exists() && snap.data().dados){
+      db = normalizarDb(snap.data().dados);
+      ultimoJsonSincronizado = JSON.stringify(db);
+    } else {
+      let local = null;
+      try { local = JSON.parse(localStorage.getItem(chaveLocal())); } catch(e){}
+      db = normalizarDb(local);
+      ultimoJsonSincronizado = '';
+      salvarNaNuvem();
+    }
+  } catch(e){
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem(chaveLocal())); } catch(err){}
+    db = normalizarDb(local);
+    toast('Não consegui falar com a nuvem; usando os dados deste aparelho');
+  }
+  try { localStorage.setItem(chaveLocal(), JSON.stringify(db)); } catch(e){}
+  document.getElementById('authScreen').style.display = 'none';
+  render();
+
+  /* Mudanças feitas em outro aparelho aparecem aqui automaticamente. */
+  cancelarAssinatura = onSnapshot(ref, (snap) => {
+    if(!snap.exists() || snap.metadata.hasPendingWrites) return;
+    const dados = snap.data().dados;
+    if(!dados) return;
+    const json = JSON.stringify(normalizarDb(JSON.parse(JSON.stringify(dados))));
+    if(json === JSON.stringify(db) || json === ultimoJsonSincronizado) return;
+    if(modal) return; /* não interrompe uma edição aberta */
+    db = normalizarDb(dados);
+    ultimoJsonSincronizado = json;
+    try { localStorage.setItem(chaveLocal(), json); } catch(e){}
+    render();
+  }, () => {});
+});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
