@@ -264,126 +264,15 @@ let ocultarValores = localStorage.getItem(LS_OCULTAR) === '1';
 const msk = v => ocultarValores ? '<span class="masked">R$ ••••••</span>' : fmtMoney(v);
 
 /* ================= DADOS ================= */
-function seed(){
-  const itens = [
-    {id:'i1', nome:'Chave de fenda',      cat:'Ferramentas', un:'un',  custo:25,  local:'Caixa A'},
-    {id:'i2', nome:'Furadeira',           cat:'Ferramentas', un:'un',  custo:320, local:'Caixa A'},
-    {id:'i3', nome:'Alicate universal',   cat:'Ferramentas', un:'un',  custo:45,  local:'Caixa A'},
-    {id:'i4', nome:'Tubo de cobre 1/4"',  cat:'Materiais',   un:'m',   custo:18,  local:'Prateleira 1'},
-    {id:'i5', nome:'Suporte L',           cat:'Materiais',   un:'un',  custo:9,   local:'Prateleira 1'},
-    {id:'i6', nome:'Fita veda-rosca',     cat:'Materiais',   un:'un',  custo:4,   local:'Prateleira 2'},
-    {id:'i7', nome:'Cabo flexível 2,5mm', cat:'Materiais',   un:'m',   custo:6,   local:'Prateleira 2'},
-    {id:'i8', nome:'Parafuso 1/4"',       cat:'Materiais',   un:'un',  custo:0.5, local:'Pote 3'},
-    {id:'i9', nome:'Luva de proteção',    cat:'EPI',         un:'par', custo:12,  local:'Caixa EPI'},
-    {id:'i10',nome:'Óculos de proteção',  cat:'EPI',         un:'un',  custo:15,  local:'Caixa EPI'},
-    {id:'i11',nome:'Fita isolante',       cat:'Consumíveis', un:'un',  custo:7,   local:'Gaveta 1'},
-    {id:'i12',nome:'Abraçadeira',         cat:'Consumíveis', un:'un',  custo:1,   local:'Gaveta 1'},
-  ];
-  const templates = [
-    {id:'t1', nome:'Instalação Split 12k', obs:'Instalação residencial padrão', itens:[
-      {itemId:'i1',qtd:1},{itemId:'i2',qtd:1},{itemId:'i4',qtd:3},{itemId:'i5',qtd:2},
-      {itemId:'i6',qtd:1},{itemId:'i7',qtd:4},{itemId:'i8',qtd:8},{itemId:'i9',qtd:1},
-      {itemId:'i11',qtd:1},{itemId:'i12',qtd:6}]},
-    {id:'t2', nome:'Manutenção elétrica', obs:'', itens:[
-      {itemId:'i1',qtd:1},{itemId:'i3',qtd:1},{itemId:'i7',qtd:2},{itemId:'i9',qtd:1},
-      {itemId:'i10',qtd:1},{itemId:'i11',qtd:2}]},
-    {id:'t3', nome:'Kit EPI básico', obs:'Segurança do trabalho', itens:[
-      {itemId:'i9',qtd:1},{itemId:'i10',qtd:1}]},
-  ];
-  const servicos = [
-    {id:'s1', tipo:'servico', nome:'Instalação Split 12k', cliente:'João — Centro', data: hoje(),
-     status:'andamento', obs:'2º andar, sem elevador',
-     checklist:[
-       {id:'ck1', texto:'Desligar disjuntor', feito:true},
-       {id:'ck2', texto:'Retirar aparelho antigo', feito:true},
-       {id:'ck3', texto:'Fixar suporte na parede', feito:false},
-       {id:'ck4', texto:'Passar tubulação', feito:false},
-       {id:'ck5', texto:'Instalar evaporadora e condensadora', feito:false},
-       {id:'ck6', texto:'Testar vazamento e funcionamento', feito:false},
-     ],
-     valores:[
-       {id:'v1', descricao:'Mão de obra', valor:250, recebido:true, data: hoje()},
-       {id:'v2', descricao:'Material extra (tubo)', valor:54, recebido:false, data: null}
-     ],
-     itens:[
-      {itemId:'i1',qtd:1,status:'separado'},{itemId:'i2',qtd:1,status:'separado'},
-      {itemId:'i4',qtd:3,status:'faltando'},{itemId:'i5',qtd:2,status:'separado'},
-      {itemId:'i6',qtd:1,status:'pendente'},{itemId:'i7',qtd:4,status:'pendente'},
-      {itemId:'i8',qtd:8,status:'separado'},{itemId:'i9',qtd:1,status:'separado'},
-      {itemId:'i11',qtd:1,status:'pendente'},{itemId:'i12',qtd:6,status:'pendente'}]},
-    {id:'s2', tipo:'servico', nome:'Manutenção elétrica', cliente:'Maria — Vila Nova', data:'2026-11-12',
-     status:'proximo', obs:'',
-     checklist:[
-       {id:'ck7', texto:'Verificar quadro de energia', feito:false},
-       {id:'ck8', texto:'Testar todas as tomadas', feito:false},
-       {id:'ck9', texto:'Checar aterramento', feito:false},
-     ],
-     valores:[
-       {id:'v3', descricao:'Mão de obra', valor:180, recebido:false, data: null}
-     ],
-     itens:[
-      {itemId:'i1',qtd:1,status:'pendente'},{itemId:'i3',qtd:1,status:'pendente'},
-      {itemId:'i7',qtd:2,status:'pendente'},{itemId:'i9',qtd:1,status:'pendente'},
-      {itemId:'i10',qtd:1,status:'pendente'},{itemId:'i11',qtd:2,status:'pendente'}]},
-    {id:'s3', tipo:'servico', nome:'Revisão geral escritório', cliente:'Escritório Beta', data:'2026-11-01',
-     status:'concluido', obs:'',
-     checklist:[],
-     valores:[
-       {id:'v4', descricao:'Mão de obra', valor:400, recebido:true, data:'2026-11-02'},
-       {id:'v5', descricao:'Deslocamento', valor:60, recebido:true, data:'2026-11-02'}
-     ],
-     itens:[
-      {itemId:'i1',qtd:1,status:'devolvido'},{itemId:'i3',qtd:1,status:'devolvido'},
-      {itemId:'i11',qtd:2,status:'usado'}]},
-    {id:'s4', tipo:'servico', nome:'Instalação Split 18k', cliente:'Carlos — Jardim Sul', data:'2026-10-15',
-     status:'concluido', obs:'',
-     checklist:[],
-     valores:[
-       {id:'v6', descricao:'Mão de obra', valor:320, recebido:true, data:'2026-10-20'},
-       {id:'v7', descricao:'Material', valor:120, recebido:true, data:'2026-10-20'}
-     ],
-     itens:[
-      {itemId:'i1',qtd:1,status:'devolvido'},{itemId:'i2',qtd:1,status:'devolvido'},
-      {itemId:'i12',qtd:4,status:'usado'}]},
-    {id:'s5', tipo:'servico', nome:'Revisão preventiva', cliente:'Mercado Alfa', data:'2026-09-22',
-     status:'concluido', obs:'',
-     checklist:[],
-     valores:[
-       {id:'v8', descricao:'Mão de obra', valor:200, recebido:false, data:null},
-       {id:'v9', descricao:'Deslocamento', valor:40, recebido:true, data:'2026-09-22'}
-     ],
-     itens:[
-      {itemId:'i1',qtd:1,status:'devolvido'},{itemId:'i3',qtd:1,status:'devolvido'}]},
-    {id:'s6', tipo:'orcamento', orcamentoStatus:'pendente', nome:'Instalação Split 24k', cliente:'Roberto — Vila Mariana', data: hoje(),
-     status:'proximo', obs:'Cliente pediu urgência',
-     checklist:[
-       {id:'ck10', texto:'Visita técnica para medidas', feito:true},
-       {id:'ck11', texto:'Orçar material extra', feito:false},
-     ],
-     valores:[
-       {id:'v10', descricao:'Mão de obra', valor:450, recebido:false, data:null}
-     ],
-     itens:[
-      {itemId:'i1',qtd:1,status:'pendente'},{itemId:'i2',qtd:1,status:'pendente'},
-      {itemId:'i4',qtd:5,status:'pendente'},{itemId:'i5',qtd:3,status:'pendente'},
-      {itemId:'i7',qtd:6,status:'pendente'},{itemId:'i9',qtd:1,status:'pendente'},
-      {itemId:'i11',qtd:1,status:'pendente'},{itemId:'i12',qtd:8,status:'pendente'}]},
-    {id:'s7', tipo:'orcamento', orcamentoStatus:'recusado', nome:'Instalação elétrica completa', cliente:'Ana — Bairro Novo', data:'2026-11-05',
-     status:'proximo', obs:'Achou o valor alto',
-     checklist:[],
-     valores:[
-       {id:'v11', descricao:'Mão de obra', valor:800, recebido:false, data:null}
-     ],
-     itens:[
-      {itemId:'i1',qtd:1,status:'pendente'},{itemId:'i3',qtd:1,status:'pendente'},
-      {itemId:'i7',qtd:10,status:'pendente'},{itemId:'i9',qtd:1,status:'pendente'},
-      {itemId:'i10',qtd:1,status:'pendente'},{itemId:'i11',qtd:3,status:'pendente'}]},
-  ];
-  return { itens, templates, servicos, categorias:['Ferramentas','Materiais','EPI','Consumíveis'] };
+/* Conta nova começa vazia: o usuário preenche com os dados do dia a dia.
+   As categorias são só sugestões iniciais no cadastro de itens. */
+function dadosVazios(){
+  return { itens: [], templates: [], servicos: [],
+           categorias: ['Ferramentas','Materiais','EPI','Consumíveis'] };
 }
 
 function normalizarDb(dados){
-  const d = (dados && Array.isArray(dados.itens) && Array.isArray(dados.servicos)) ? dados : seed();
+  const d = (dados && Array.isArray(dados.itens) && Array.isArray(dados.servicos)) ? dados : dadosVazios();
   if(!Array.isArray(d.templates)) d.templates = [];
   if(!d.categorias) d.categorias = [...new Set(d.itens.map(i=>i.cat))];
   d.servicos.forEach(s => {
@@ -396,7 +285,7 @@ function normalizarDb(dados){
   return d;
 }
 
-let db = seed();
+let db = dadosVazios();
 let usuarioAtual = null;
 let cancelarAssinatura = null;
 let timerSalvar = null;
@@ -1135,7 +1024,7 @@ function viewAjustes(){
     </div>
     <button class="btn block" data-action="exportar">⬇️ Exportar backup (JSON)</button>
     <button class="btn block" data-action="importar">⬆️ Importar backup</button>
-    <button class="btn block danger" data-action="resetar">🗑️ Restaurar dados de exemplo</button>
+    <button class="btn block danger" data-action="apagar-tudo">🗑️ Apagar todos os dados</button>
     <div class="card" style="cursor:default">
       <strong>Conta</strong>
       <p class="small muted">${esc(usuarioAtual ? usuarioAtual.email : '')}</p>
@@ -1808,9 +1697,9 @@ document.addEventListener('click', e => {
       }
       break;
 
-    case 'resetar':
-      if(confirm('Restaurar dados de exemplo? Os dados atuais serão perdidos.')){
-        db = seed(); save(); toast('Dados restaurados'); render();
+    case 'apagar-tudo':
+      if(confirm('Apagar todos os dados da sua conta? Serviços, orçamentos, kits e itens serão removidos. Isso não tem volta.')){
+        db = dadosVazios(); save(); toast('Dados apagados'); render();
       }
       break;
   }

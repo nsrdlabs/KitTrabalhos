@@ -1,4 +1,4 @@
-const CACHE = 'kit-de-servico-v2';
+const CACHE = 'kit-de-servico-v3';
 const ASSETS = [
   './',
   './index.html',
